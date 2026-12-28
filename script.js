@@ -120,14 +120,25 @@ $$('input[name="startMode"]').forEach(radio=>radio.addEventListener('change',()=
   $$('.choice-card').forEach(card=>card.classList.toggle('selected',$('input',card).checked));
   $('#uploadRow').style.display=radio.value.startsWith('Upload')?'block':'none';
 }));
+let designObjectUrl=null;
 $('#designFile').addEventListener('change',event=>{
   const file=event.target.files[0];
-  if(!file){$('#fileName').textContent='No file selected';return;}
-  if(file.size>8*1024*1024){event.target.value='';$('#fileName').textContent='File is over 8 MB — choose a smaller file';showToast('Please choose a file under 8 MB');return;}
-  $('#fileName').textContent=file.name;
   const image=$('#overlayImage');
-  if(file.type.startsWith('image/')){image.src=URL.createObjectURL(file);image.style.display='block';$('#overlayText').style.display='none';}
-  else{image.removeAttribute('src');image.style.display='none';$('#overlayText').style.display='block';}
+  if(designObjectUrl){URL.revokeObjectURL(designObjectUrl);designObjectUrl=null;}
+  if(!file){$('#fileName').textContent='No file selected';image.setAttribute('visibility','hidden');return;}
+  if(file.size>8*1024*1024){event.target.value='';$('#fileName').textContent='File is over 8 MB — choose a smaller file';image.setAttribute('visibility','hidden');showToast('Please choose a file under 8 MB');return;}
+  $('#fileName').textContent=file.name;
+  if(file.type.startsWith('image/')){
+    designObjectUrl=URL.createObjectURL(file);
+    image.setAttribute('href',designObjectUrl);
+    image.setAttribute('visibility','visible');
+    $('#overlayText').setAttribute('visibility','hidden');
+  }else{
+    image.removeAttribute('href');
+    image.setAttribute('visibility','hidden');
+    $('#overlayText').setAttribute('visibility','visible');
+    showToast('PDF attached to request; image preview is available for PNG/JPG only');
+  }
 });
 $('#customForm').addEventListener('submit',event=>{
   event.preventDefault();
@@ -157,30 +168,59 @@ $('#customForm').addEventListener('submit',event=>{
 });
 
 
-// Small front-of-garment preview for early customisation. This is a concept view, not a print proof.
+// KINFORD garment mockup: SVG artwork stays anchored to the garment itself.
 function updatePreview(){
   const product=$('#customProduct').value;
   const colour=$('#customColor').value;
-  const overlay=$('#designOverlay');
-  const shape=$('#garmentShape');
-  const stage=$('#previewStage');
   const isHoodie=product==='Hoodie';
-  $('#hoodShape').style.display=isHoodie?'block':'none';
-  $('#pocketShape').style.display=isHoodie?'block':'none';
-  shape.setAttribute('d',isHoodie?'M145 75 C158 58 171 58 180 70 C188 84 212 84 220 70 C229 58 242 58 255 75 L310 105 L350 145 L310 190 L275 169 L275 365 Q200 378 125 365 L125 169 L90 190 L50 145 L90 105 Z':'M145 75 C158 58 171 58 180 70 C188 84 212 84 220 70 C229 58 242 58 255 75 L310 105 L350 145 L310 190 L275 169 L275 365 Q200 378 125 365 L125 169 L90 190 L50 145 L90 105 Z');
-  $('#pocketShape').setAttribute('d','M165 285 L235 285 L235 326 Q200 343 165 326 Z');
-  const palette={'Black':'#171717','Off-white':'#e9e3d8','Stone':'#b9ad9b','Grey':'#8b8d8d','Navy':'#242e3d'};
-  stage.classList.toggle('light-garment',['Off-white','Stone'].includes(colour));
-  $$('.garment-svg path').forEach(part=>{part.style.fill=palette[colour]||'#171717';});
-  const text=$('#designText').value.trim();
-  $('#overlayText').textContent=text||'YOUR DESIGN';
-  overlay.classList.remove('left-chest','back-centre','sleeve');
+  const shape=$('#garmentShape');
+  const hood=$('#hoodShape');
+  const pocket=$('#pocketShape');
+  const seam=$('#hoodSeam');
+  const overlayText=$('#overlayText');
+  const image=$('#overlayImage');
+  const palette={'Black':'#242321','Off-white':'#e9e4da','Stone':'#b9ad9d','Grey':'#85898a','Navy':'#263447'};
+  const fabric=palette[colour]||palette.Black;
+  shape.setAttribute('fill',fabric);
+  $('#fabricOverlay').setAttribute('fill','url(#fabricShade)');
+  hood.style.display=isHoodie?'block':'none';
+  pocket.style.display=isHoodie?'block':'none';
+  seam.style.display=isHoodie?'block':'none';
+  const fit=$('#customFit').value;
+  shape.setAttribute('d',fit==='Oversized'
+    ? 'M150 108 Q184 82 220 82 L280 82 Q316 82 350 108 L425 153 L472 246 L399 286 L365 254 L365 445 Q250 466 135 445 L135 254 L101 286 L28 246 L75 153 Z'
+    : 'M166 112 Q190 91 220 91 L280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z');
+  const detail=$('#garmentDetails');
+  detail.setAttribute('stroke',colour==='Black'||colour==='Navy'?'#ffffff':'#4d4942');
+  detail.setAttribute('stroke-opacity',colour==='Black'||colour==='Navy'?'.22':'.18');
   const placement=$('#placement').value;
-  if(placement==='Left chest')overlay.classList.add('left-chest');
-  if(placement==='Back centre')overlay.classList.add('back-centre');
-  if(placement==='Sleeve')overlay.classList.add('sleeve');
+  const positions={
+    'Front centre':{x:250,y:255,w:145,h:78,tx:250,ty:255},
+    'Left chest':{x:270,y:190,w:74,h:48,tx:307,ty:214},
+    'Back centre':{x:250,y:250,w:150,h:90,tx:250,ty:250},
+    'Sleeve':{x:375,y:218,w:65,h:42,tx:407,ty:239}
+  };
+  const p=positions[placement]||positions['Front centre'];
+  image.setAttribute('x',p.x-p.w/2);image.setAttribute('y',p.y-p.h/2);
+  image.setAttribute('width',p.w);image.setAttribute('height',p.h);
+  overlayText.setAttribute('x',p.tx);overlayText.setAttribute('y',p.ty);
+  overlayText.textContent=$('#designText').value.trim()||'YOUR DESIGN';
+  overlayText.setAttribute('fill',colour==='Off-white'||colour==='Stone'||colour==='Grey'?'#26231f':'#f7f3eb');
+  overlayText.setAttribute('font-family','DM Sans, Arial, sans-serif');
+  overlayText.setAttribute('font-size',placement==='Sleeve'?'13':'17');
+  overlayText.setAttribute('font-weight','700');
+  overlayText.setAttribute('letter-spacing','1.2');
+  const isBack=placement==='Back centre';
+  $('#previewStage').classList.toggle('back-view',isBack);
+  $('#previewStage').setAttribute('aria-label',isBack?'Back view concept preview':'Front view concept preview');
+  if(image.getAttribute('visibility')==='visible') overlayText.setAttribute('visibility','hidden');
+  else overlayText.setAttribute('visibility','visible');
 }
-['customProduct','customColor','designText','placement'].forEach(id=>{const field=$('#'+id);field.addEventListener('input',updatePreview);field.addEventListener('change',updatePreview);});
+['customProduct','customColor','customFit','designText','placement'].forEach(id=>{
+  const field=$('#'+id);
+  field.addEventListener('input',updatePreview);
+  field.addEventListener('change',updatePreview);
+});
 updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
