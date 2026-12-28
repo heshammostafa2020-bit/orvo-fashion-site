@@ -135,12 +135,25 @@
             <div class="live-preview-card">
               <div class="preview-heading"><span>LIVE CONCEPT PREVIEW</span><span>NOT FINAL PRODUCTION ART</span></div>
               <div class="preview-stage" id="previewStage">
-                <svg class="garment-svg" viewBox="0 0 400 400" role="img" aria-label="Custom garment preview">
-                  <path id="hoodShape" class="hood-shape" d="M151 88 C151 43 171 15 200 15 C229 15 249 43 249 88 L231 111 L169 111 Z"/>
-                  <path id="garmentShape" d="M145 75 C158 58 174 49 200 49 C226 49 242 58 255 75 L310 105 L350 145 L310 190 L275 169 L275 365 Q200 378 125 365 L125 169 L90 190 L50 145 L90 105 Z"/>
-                  <path id="pocketShape" d="M165 285 L235 285 L235 326 Q200 341 165 326 Z"/>
+                <svg class="garment-svg" viewBox="0 0 500 500" role="img" aria-label="Custom garment preview">
+                  <defs>
+                    <linearGradient id="fabricShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".13"/><stop offset=".48" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/></linearGradient>
+                    <clipPath id="garmentClip"><path id="garmentClipPath" d="M166 112 Q190 91 220 91 L280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z"/></clipPath>
+                  </defs>
+                  <path id="hoodShape" d="M185 122 C176 62 208 28 250 28 C292 28 324 62 315 122 L287 151 L213 151 Z" />
+                  <path id="garmentShape" d="M166 112 Q190 91 220 91 L280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z"/>
+                  <path id="fabricOverlay" d="M166 112 Q190 91 220 91 L280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z" fill="url(#fabricShade)" pointer-events="none"/>
+                  <g id="garmentDetails" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2">
+                    <path d="M166 112 Q178 154 148 238 M334 112 Q322 154 352 238"/>
+                    <path d="M148 435 Q250 452 352 435" stroke-opacity=".16"/>
+                    <path id="hoodSeam" d="M205 53 Q250 91 295 53" stroke-opacity=".28"/>
+                  </g>
+                  <path id="pocketShape" d="M190 315 L310 315 L310 365 Q250 385 190 365 Z"/>
+                  <g id="designMark" pointer-events="none">
+                    <image id="overlayImage" x="190" y="190" width="120" height="90" preserveAspectRatio="xMidYMid meet" visibility="hidden"/>
+                    <text id="overlayText" x="250" y="235" text-anchor="middle" dominant-baseline="middle">YOUR DESIGN</text>
+                  </g>
                 </svg>
-                <div class="design-overlay" id="designOverlay"><img id="overlayImage" alt="Uploaded design preview"><span id="overlayText">YOUR DESIGN</span></div>
               </div>
               <p>Change the options above to preview your idea. KINFORD will prepare a production mockup for your approval.</p>
             </div>
