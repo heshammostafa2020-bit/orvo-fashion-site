@@ -103,7 +103,7 @@ function renderCart(){
   $('#bagCount').textContent=count;$('#drawerCount').textContent='('+count+')';$('#bagSubtotal').textContent=money(subtotal);
   if(!cart.length){$('#bagItems').innerHTML='<div class="empty-bag">Your bag is waiting.<br><a href="#shop" id="continueShopping">Discover the collection ↗</a></div>';$('#continueShopping').addEventListener('click',closeBag);return;}
   $('#bagItems').innerHTML=cart.map(item=>`<div class="bag-item"><img class="bag-thumb" src="${item.image}" alt=""><div><h4>${item.name}</h4><p>${item.details} · Size ${item.size} · ${item.color} · Qty ${item.qty}</p></div><div><strong>${money(item.price*item.qty)}</strong><button class="remove-item" data-remove="${item.key}" aria-label="Remove ${item.name}">×</button></div></div>`).join('');
-  $('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(item=>item.key!==btn.dataset.remove);renderCart();}));
+  $$('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(item=>item.key!==btn.dataset.remove);renderCart();}));
 }
 function addProductToBag(product,size='M',color='Black'){
   const key=product.id+'-'+size+'-'+color;
@@ -111,7 +111,7 @@ function addProductToBag(product,size='M',color='Black'){
   if(existing)existing.qty++;else cart.push({...product,key,size,color,qty:1});
   renderCart();showToast(product.name+' added to your bag');
 }
-$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);addProductToBag(product,'M',product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Cream':product.details.includes('Stone')?'Stone':'Black');}));
+$$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);addProductToBag(product,'M',product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Cream':product.details.includes('Stone')?'Stone':'Black');}));
 $('#checkoutButton').addEventListener('click',()=>showToast('Checkout is a demo only — online payments are not connected yet.'));
 
 // Custom order upload and the two ways to start.
