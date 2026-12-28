@@ -120,7 +120,13 @@
             </div>
             <div class="form-row three-col">
               <label>SIZE<select id="customSize" required><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label>
-              <label>COLOUR<select id="customColor"><option value="Black">Black</option><option value="Off-white">Off-white</option><option value="Stone">Stone</option><option value="Grey">Grey</option><option value="Navy">Navy</option></select></label>
+              <div class="color-picker-field"><span class="field-title">CHOOSE A COLOUR</span><div class="color-swatches" id="customColorSwatches" role="group" aria-label="Choose garment colour">
+                <button type="button" class="color-swatch active" data-color="Black" aria-label="Black" aria-pressed="true"><span style="--swatch:#242321"></span><small>Black</small></button>
+                <button type="button" class="color-swatch" data-color="Off-white" aria-label="Off-white" aria-pressed="false"><span style="--swatch:#e9e4da"></span><small>Off-white</small></button>
+                <button type="button" class="color-swatch" data-color="Stone" aria-label="Stone" aria-pressed="false"><span style="--swatch:#b9ad9d"></span><small>Stone</small></button>
+                <button type="button" class="color-swatch" data-color="Grey" aria-label="Grey" aria-pressed="false"><span style="--swatch:#85898a"></span><small>Grey</small></button>
+                <button type="button" class="color-swatch" data-color="Navy" aria-label="Navy" aria-pressed="false"><span style="--swatch:#263447"></span><small>Navy</small></button>
+              </div><select id="customColor" class="visually-hidden" aria-label="Selected garment colour"><option value="Black">Black</option><option value="Off-white">Off-white</option><option value="Stone">Stone</option><option value="Grey">Grey</option><option value="Navy">Navy</option></select></div>
               <label>FIT<select id="customFit"><option>Regular</option><option>Relaxed</option><option>Oversized</option></select></label>
             </div>
             <div class="form-row">
