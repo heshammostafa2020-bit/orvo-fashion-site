@@ -28,14 +28,14 @@ $$('#mainNav a').forEach(link=>link.addEventListener('click',()=>$('#mainNav').c
 // Shop filters.
 function filterProducts(filter){
   let shown=0;
-  $('.product-card').forEach(card=>{
+  $$('.product-card').forEach(card=>{
     const matches=filter==='all'||card.dataset.gender===filter||card.dataset.type===filter;
     card.hidden=!matches;
     card.style.display=matches?'':'none';
     if(matches)shown++;
   });
   $('#resultCount').textContent=String(shown).padStart(2,'0')+' PIECES';
-  $('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
+  $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
 }
 $$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>filterProducts(btn.dataset.filter)));
 $$('#mainNav a[data-gender]').forEach(link=>link.addEventListener('click',()=>filterProducts(link.dataset.gender)));
