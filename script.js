@@ -171,7 +171,7 @@ function updatePreview(){
   $('#pocketShape').setAttribute('d','M165 285 L235 285 L235 326 Q200 343 165 326 Z');
   const palette={'Black':'#171717','Off-white':'#e9e3d8','Stone':'#b9ad9b','Grey':'#8b8d8d','Navy':'#242e3d'};
   stage.classList.toggle('light-garment',['Off-white','Stone'].includes(colour));
-  $('.garment-svg path').forEach(part=>{part.style.fill=palette[colour]||'#171717';});
+  $$('.garment-svg path').forEach(part=>{part.style.fill=palette[colour]||'#171717';});
   const text=$('#designText').value.trim();
   $('#overlayText').textContent=text||'YOUR DESIGN';
   overlay.classList.remove('left-chest','back-centre','sleeve');
