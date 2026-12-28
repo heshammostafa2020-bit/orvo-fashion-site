@@ -27,3 +27,21 @@
 .orvo-lightbox img{max-width:min(92vw,1000px);max-height:86vh;object-fit:contain}
 .orvo-lightbox button{position:absolute;right:25px;top:15px;background:none;border:0;color:white;font-size:38px;cursor:pointer}
 @media(max-width:620px){.orvo-product-modal{grid-template-columns:1fr;gap:15px;padding:16px;max-height:94vh}.orvo-modal-photo{min-height:260px;height:42vh}.orvo-modal-photo img{max-height:42vh}.orvo-modal-info{padding:8px 5px 12px}.orvo-modal-info h2{font-size:29px}.orvo-modal-info>p:not(.eyebrow){margin-bottom:15px}}
+
+/* Product image zoom and product details */
+.orvo-lightbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:none;place-items:center;padding:40px 18px}
+.orvo-lightbox.open{display:grid}.orvo-lightbox img{max-width:94vw;max-height:88vh;object-fit:contain}
+.orvo-lightbox button{position:absolute;right:25px;top:12px;border:0;background:none;color:#fff;font-size:40px;cursor:pointer}
+.orvo-detail-backdrop{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.7);display:none;place-items:center;padding:20px}
+.orvo-detail-backdrop.open{display:grid}
+.orvo-detail-modal{position:relative;background:var(--paper);color:var(--ink);width:min(780px,96vw);max-height:92vh;overflow:auto;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.orvo-detail-modal>img{width:100%;height:100%;max-height:570px;min-height:330px;object-fit:cover;background:var(--cream)}
+.orvo-detail-close{position:absolute;right:12px;top:8px;border:0;background:var(--paper);font-size:30px;z-index:2;cursor:pointer;color:var(--ink)}
+.orvo-detail-info{align-self:center;padding:20px 8px 20px 0}
+.orvo-detail-info h2{font:500 clamp(28px,4vw,40px)/1.1 var(--serif);margin:0 0 12px}
+.orvo-detail-info>strong{font-size:15px}.orvo-detail-info>p:not(.eyebrow){font-size:11px;color:var(--muted);margin:12px 0 25px}
+.orvo-detail-info label{display:block;font-size:8px;letter-spacing:.14em;color:var(--muted);margin:15px 0}
+.orvo-detail-info select{display:block;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink)}
+.orvo-detail-info .button{width:100%;margin-top:18px;cursor:pointer}
+.product-meta:focus-visible,.product-image img:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:620px){.orvo-detail-modal{grid-template-columns:1fr;gap:12px;padding:15px;max-height:95vh}.orvo-detail-modal>img{height:38vh;min-height:220px}.orvo-detail-info{padding:6px 4px 12px}.orvo-detail-info h2{font-size:29px}}
