@@ -74,3 +74,18 @@
 .preview-stage.back-view:after{content:'BACK VIEW';position:absolute;bottom:12px;right:14px;font-size:8px;letter-spacing:.16em;color:var(--muted);}
 .design-overlay{display:none!important;}
 @media(max-width:650px){.preview-stage{height:350px;min-height:330px;padding:8px}.garment-svg{width:100%;max-width:340px;height:100%;}}
+
+
+/* Five tactile colour choices for KINFORD Custom */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+.color-picker-field{min-width:0;}
+.color-picker-field .field-title{margin-bottom:12px;}
+.color-swatches{display:flex;align-items:flex-start;gap:clamp(10px,2vw,19px);flex-wrap:wrap;padding:3px 0 5px;}
+.color-swatch{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer;}
+.color-swatch>span{display:block;width:31px;height:31px;border-radius:50%;background:var(--swatch);border:1px solid rgba(30,30,30,.18);outline:1px solid transparent;outline-offset:3px;transition:outline-color .18s,transform .18s,box-shadow .18s;}
+.color-swatch small{font:500 8px var(--sans);letter-spacing:.02em;white-space:nowrap;}
+.color-swatch:hover>span{transform:scale(1.08);}
+.color-swatch.active{color:var(--ink);}
+.color-swatch.active>span{outline-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset;}
+.color-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px;}
+@media(max-width:650px){.color-swatches{gap:10px}.color-swatch{min-width:43px}.color-swatch>span{width:29px;height:29px}.color-swatch small{font-size:7px}}
