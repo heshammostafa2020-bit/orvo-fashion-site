@@ -168,6 +168,45 @@ $('#customForm').addEventListener('submit',event=>{
 });
 
 
+// Recolour the actual product photograph while preserving fabric texture and light artwork.
+function renderReferenceColour(colour){
+  const source=$('#customReferenceSource');
+  const canvas=$('#customReferenceCanvas');
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!source.complete||!source.naturalWidth||!ctx)return;
+  const w=source.naturalWidth,h=source.naturalHeight;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(source,0,0,w,h);
+  const frame=ctx.getImageData(0,0,w,h);
+  const pixels=frame.data;
+  const maskCanvas=document.createElement('canvas');
+  maskCanvas.width=w;maskCanvas.height=h;
+  const maskCtx=maskCanvas.getContext('2d');
+  const sx=w/1254,sy=h/1254;
+  const points=[[70,392],[240,245],[300,205],[390,145],[507,105],[522,144],[560,166],[605,178],[640,181],[675,178],[720,166],[758,144],[731,105],[890,145],[1000,220],[1178,392],[1030,565],[964,532],[990,1135],[257,1135],[270,532],[220,565]];
+  maskCtx.beginPath();
+  points.forEach(([x,y],i)=>{const px=x*sx,py=y*sy;i?maskCtx.lineTo(px,py):maskCtx.moveTo(px,py);});
+  maskCtx.closePath();maskCtx.fillStyle='#fff';maskCtx.fill();
+  const mask=maskCtx.getImageData(0,0,w,h).data;
+  const palette={'Black':[34,33,31],'Off-white':[232,224,210],'Stone':[185,173,155],'Grey':[126,132,134],'Navy':[38,57,78]};
+  const target=palette[colour]||palette.Black;
+  for(let i=0;i<pixels.length;i+=4){
+    const amount=mask[i+3]/255;
+    if(!amount)continue;
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+    const luminance=.2126*r+.7152*g+.0722*b;
+    if(luminance>155)continue;
+    const shade=Math.max(.68,Math.min(1.16,.70+luminance/180));
+    for(let channel=0;channel<3;channel++){
+      const recoloured=Math.min(255,target[channel]*shade);
+      pixels[i+channel]=Math.round(pixels[i+channel]*(1-amount)+recoloured*amount);
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  canvas.setAttribute('aria-label','KINFORD T-shirt preview in '+colour);
+}
+
 // KINFORD garment mockup: SVG artwork stays anchored to the garment itself.
 function updatePreview(){
   const product=$('#customProduct').value;
@@ -181,8 +220,7 @@ function updatePreview(){
   const image=$('#overlayImage');
   const palette={'Black':'#242321','Off-white':'#e9e4da','Stone':'#b9ad9d','Grey':'#85898a','Navy':'#263447'};
   const fabric=palette[colour]||palette.Black;
-  $('#photoShirtTint').setAttribute('fill',fabric);
-  $('#photoShirtTint').setAttribute('opacity',colour==='Black'?'.08':'.78');
+  renderReferenceColour(colour);
   shape.setAttribute('fill',fabric);
   hood.setAttribute('fill',fabric);
   $('#fabricOverlay').setAttribute('fill','url(#fabricShade)');
@@ -234,6 +272,7 @@ $$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener
   field.addEventListener('input',updatePreview);
   field.addEventListener('change',updatePreview);
 });
+$('#customReferenceSource').addEventListener('load',()=>renderReferenceColour($('#customColor').value));
 updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
