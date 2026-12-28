@@ -184,3 +184,46 @@ updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
 $('#newsletterForm').addEventListener('submit',event=>{event.preventDefault();$('#newsletterMessage').textContent='Thanks — newsletter signup will be connected before launch.';$('#newsletterEmail').value='';});
+
+
+// Product image lightbox + product detail modal
+const productLayer=document.createElement('div');
+productLayer.innerHTML=`
+<div class="orvo-lightbox" id="orvoLightbox" aria-hidden="true"><button type="button" id="orvoLightboxClose" aria-label="Close">×</button><img id="orvoLightboxImg" alt="Enlarged product"></div>
+<div class="orvo-detail-backdrop" id="orvoDetailBackdrop" aria-hidden="true"><section class="orvo-detail-modal" role="dialog" aria-modal="true" aria-label="Product details"><button type="button" class="orvo-detail-close" id="orvoDetailClose" aria-label="Close">×</button><img id="orvoDetailImg" alt=""><div class="orvo-detail-info"><p class="eyebrow">ORVO ORIGINALS</p><h2 id="orvoDetailName"></h2><strong id="orvoDetailPrice"></strong><p id="orvoDetailDesc"></p><label>SIZE<select id="orvoDetailSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><label>COLOUR<select id="orvoDetailColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label><button type="button" class="button button-dark" id="orvoDetailAdd">Add to bag <span>+</span></button></div></section></div>`;
+document.body.appendChild(productLayer);
+let selectedOrvoProduct=null;
+function showOrvoDetails(p){
+ selectedOrvoProduct=p;
+ $('#orvoDetailImg').src=p.image; $('#orvoDetailImg').alt=p.name;
+ $('#orvoDetailName').textContent=p.name; $('#orvoDetailPrice').textContent=money(p.price);
+ $('#orvoDetailDesc').textContent=p.details;
+ $('#orvoDetailColor').value=p.details.includes('Stone')?'Stone':(p.details.includes('white')||p.details.includes('Cream')?'Off-white':p.details.includes('Midnight')?'Navy':'Black');
+ $('#orvoDetailBackdrop').classList.add('open');$('#orvoDetailBackdrop').setAttribute('aria-hidden','false');
+}
+function hideOrvoDetails(){ $('#orvoDetailBackdrop').classList.remove('open');$('#orvoDetailBackdrop').setAttribute('aria-hidden','true');}
+$$('.product-card').forEach(card=>{
+ const p=products.find(item=>item.id===card.dataset.id);
+ const img=card.querySelector('.product-image img');
+ img.style.cursor='zoom-in';img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Enlarge '+p.name);
+ img.addEventListener('click',()=>{
+  $('#orvoLightboxImg').src=p.image;$('#orvoLightboxImg').alt=p.name;
+  $('#orvoLightbox').classList.add('open');$('#orvoLightbox').setAttribute('aria-hidden','false');
+ });
+ img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click();}});
+ const info=card.querySelector('.product-meta');info.style.cursor='pointer';info.tabIndex=0;info.setAttribute('role','button');info.setAttribute('aria-label','View '+p.name+' details');
+ info.addEventListener('click',()=>showOrvoDetails(p));
+ info.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showOrvoDetails(p);}});
+});
+$('#orvoLightboxClose').addEventListener('click',()=>{$('#orvoLightbox').classList.remove('open');$('#orvoLightbox').setAttribute('aria-hidden','true');});
+$('#orvoLightbox').addEventListener('click',e=>{if(e.target.id==='orvoLightbox')$('#orvoLightboxClose').click();});
+$('#orvoDetailClose').addEventListener('click',hideOrvoDetails);
+$('#orvoDetailBackdrop').addEventListener('click',e=>{if(e.target.id==='orvoDetailBackdrop')hideOrvoDetails();});
+$('#orvoDetailAdd').addEventListener('click',()=>{
+ if(!selectedOrvoProduct)return;
+ const size=$('#orvoDetailSize').value,color=$('#orvoDetailColor').value;
+ const existing=cart.find(item=>item.id===selectedOrvoProduct.id&&item.size===size&&item.color===color);
+ if(existing)existing.qty++;else cart.push({...selectedOrvoProduct,size,color,qty:1});
+ renderCart();hideOrvoDetails();openBag();showToast(selectedOrvoProduct.name+' added to your bag');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#orvoLightboxClose').click();hideOrvoDetails();}});
