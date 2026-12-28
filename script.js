@@ -48,7 +48,7 @@ productUI.innerHTML=`
     <section class="orvo-product-modal" role="dialog" aria-modal="true" aria-label="Product details">
       <button class="orvo-modal-close" id="productModalClose" aria-label="Close">×</button>
       <div class="orvo-modal-photo"><img id="modalProductImage" alt=""></div>
-      <div class="orvo-modal-info"><p class="eyebrow">ORVO ORIGINALS</p><h2 id="modalProductName"></h2><strong id="modalProductPrice"></strong><p id="modalProductDetails"></p>
+      <div class="orvo-modal-info"><p class="eyebrow">KINFORD ORIGINALS</p><h2 id="modalProductName"></h2><strong id="modalProductPrice"></strong><p id="modalProductDetails"></p>
         <label>SIZE<select id="modalProductSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
         <label>COLOUR<select id="modalProductColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label>
         <button class="button button-dark" id="modalAddToBag">Add to bag <span>+</span></button>
@@ -135,7 +135,7 @@ $('#customForm').addEventListener('submit',event=>{
   const mode=$('input[name="startMode"]:checked').value;
   if(mode.startsWith('Upload')&&!file){showToast('Please upload your image or reference first');$('#designFile').focus();return;}
   const summary=[
-    'ORVO CUSTOM ORDER REQUEST',
+    'KINFORD CUSTOM ORDER REQUEST',
     'Name: '+$('#customerName').value.trim(),
     'Phone / WhatsApp: '+$('#customerPhone').value.trim(),
     'Product: '+$('#customProduct').value,
@@ -150,9 +150,9 @@ $('#customForm').addEventListener('submit',event=>{
     'Notes: '+($('#designNotes').value.trim()||'None')
   ].join('\n');
   const success=$('#formSuccess');
-  success.innerHTML='<strong>Your request is ready.</strong><br>In the live store, this information and your attachment will be sent to the ORVO team for review. We will confirm the mockup, price and production time with you before any payment. <button type="button" class="copy-request" id="copyRequest">Copy request details ↗</button>';
+  success.innerHTML='<strong>Your request is ready.</strong><br>In the live store, this information and your attachment will be sent to the KINFORD team for review. We will confirm the mockup, price and production time with you before any payment. <button type="button" class="copy-request" id="copyRequest">Copy request details ↗</button>';
   success.classList.add('show');
-  $('#copyRequest').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);showToast('Request details copied');}catch{const blob=new Blob([summary],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ORVO-custom-request.txt';a.click();URL.revokeObjectURL(url);showToast('Request details downloaded');}});
+  $('#copyRequest').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);showToast('Request details copied');}catch{const blob=new Blob([summary],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='KINFORD-custom-request.txt';a.click();URL.revokeObjectURL(url);showToast('Request details downloaded');}});
   success.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 
@@ -191,7 +191,7 @@ $('#newsletterForm').addEventListener('submit',event=>{event.preventDefault();$(
 const productLayer=document.createElement('div');
 productLayer.innerHTML=`
 <div class="orvo-lightbox" id="orvoLightbox" aria-hidden="true"><button type="button" id="orvoLightboxClose" aria-label="Close">×</button><img id="orvoLightboxImg" alt="Enlarged product"></div>
-<div class="orvo-detail-backdrop" id="orvoDetailBackdrop" aria-hidden="true"><section class="orvo-detail-modal" role="dialog" aria-modal="true" aria-label="Product details"><button type="button" class="orvo-detail-close" id="orvoDetailClose" aria-label="Close">×</button><img id="orvoDetailImg" alt=""><div class="orvo-detail-info"><p class="eyebrow">ORVO ORIGINALS</p><h2 id="orvoDetailName"></h2><strong id="orvoDetailPrice"></strong><p id="orvoDetailDesc"></p><label>SIZE<select id="orvoDetailSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><label>COLOUR<select id="orvoDetailColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label><button type="button" class="button button-dark" id="orvoDetailAdd">Add to bag <span>+</span></button></div></section></div>`;
+<div class="orvo-detail-backdrop" id="orvoDetailBackdrop" aria-hidden="true"><section class="orvo-detail-modal" role="dialog" aria-modal="true" aria-label="Product details"><button type="button" class="orvo-detail-close" id="orvoDetailClose" aria-label="Close">×</button><img id="orvoDetailImg" alt=""><div class="orvo-detail-info"><p class="eyebrow">KINFORD ORIGINALS</p><h2 id="orvoDetailName"></h2><strong id="orvoDetailPrice"></strong><p id="orvoDetailDesc"></p><label>SIZE<select id="orvoDetailSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><label>COLOUR<select id="orvoDetailColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label><button type="button" class="button button-dark" id="orvoDetailAdd">Add to bag <span>+</span></button></div></section></div>`;
 document.body.appendChild(productLayer);
 let selectedOrvoProduct=null;
 function showOrvoDetails(p){
