@@ -73,7 +73,7 @@ function closeProductDetails(){
   $('#productModalBackdrop').classList.remove('open');
   $('#productModalBackdrop').setAttribute('aria-hidden','true');
 }
-$('.product-card').forEach(card=>{
+$$('.product-card').forEach(card=>{
   const product=products.find(item=>item.id===card.dataset.id);
   const image=card.querySelector('.product-image img');
   image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Enlarge '+product.name);
