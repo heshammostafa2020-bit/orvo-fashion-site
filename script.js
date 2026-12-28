@@ -180,7 +180,7 @@ function updatePreview(){
   if(placement==='Back centre')overlay.classList.add('back-centre');
   if(placement==='Sleeve')overlay.classList.add('sleeve');
 }
-['customProduct','customColor','designText','placement'].forEach(id=>$('#'+id).addEventListener('input',updatePreview));
+['customProduct','customColor','designText','placement'].forEach(id=>{const field=$('#'+id);field.addEventListener('input',updatePreview);field.addEventListener('change',updatePreview);});
 updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
