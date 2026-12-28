@@ -182,6 +182,7 @@ function updatePreview(){
   const palette={'Black':'#242321','Off-white':'#e9e4da','Stone':'#b9ad9d','Grey':'#85898a','Navy':'#263447'};
   const fabric=palette[colour]||palette.Black;
   shape.setAttribute('fill',fabric);
+  hood.setAttribute('fill',fabric);
   $('#fabricOverlay').setAttribute('fill','url(#fabricShade)');
   hood.style.display=isHoodie?'block':'none';
   pocket.style.display=isHoodie?'block':'none';
@@ -189,7 +190,7 @@ function updatePreview(){
   const fit=$('#customFit').value;
   shape.setAttribute('d',fit==='Oversized'
     ? 'M150 108 Q184 82 220 82 L280 82 Q316 82 350 108 L425 153 L472 246 L399 286 L365 254 L365 445 Q250 466 135 445 L135 254 L101 286 L28 246 L75 153 Z'
-    : 'M166 112 Q190 91 220 91 L280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z');
+    : 'M166 112 Q190 91 220 91 Q250 132 280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z');
   const detail=$('#garmentDetails');
   detail.setAttribute('stroke',colour==='Black'||colour==='Navy'?'#ffffff':'#4d4942');
   detail.setAttribute('stroke-opacity',colour==='Black'||colour==='Navy'?'.22':'.18');
