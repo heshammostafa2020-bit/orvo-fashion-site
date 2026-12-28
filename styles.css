@@ -61,3 +61,16 @@
 .design-overlay.sleeve{left:72%;top:45%;width:16%;}
 .preview-stage.light-garment .garment-svg path{fill:#e9e3d8;stroke:#b9b1a3;}
 @media(max-width:650px){.preview-stage{height:300px;min-height:280px;padding:12px}.garment-svg{width:min(100%,270px);max-width:90%;max-height:100%}.design-overlay{top:42%;}}
+
+
+/* KINFORD custom studio — garment-anchored realistic vector mockup */
+.preview-stage{height:430px;min-height:390px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:12px;background:radial-gradient(ellipse at 50% 43%,#fff 0%,var(--cream) 72%);}
+.garment-svg{display:block;width:min(100%,390px);height:100%;max-width:100%;filter:drop-shadow(0 18px 16px rgba(0,0,0,.16));overflow:visible;}
+.garment-svg #garmentShape{stroke:rgba(0,0,0,.16);stroke-width:2;stroke-linejoin:round;}
+.garment-svg #hoodShape{fill:var(--garment-color,#242321);stroke:rgba(0,0,0,.18);stroke-width:2;}
+.garment-svg #pocketShape{fill:none;stroke:rgba(255,255,255,.24);stroke-width:2;}
+.garment-svg #overlayText{font-size:17px;font-weight:700;letter-spacing:1.2px;paint-order:stroke;stroke:rgba(0,0,0,.12);stroke-width:.7px;}
+.preview-stage.back-view .garment-svg #designMark{opacity:1;}
+.preview-stage.back-view:after{content:'BACK VIEW';position:absolute;bottom:12px;right:14px;font-size:8px;letter-spacing:.16em;color:var(--muted);}
+.design-overlay{display:none!important;}
+@media(max-width:650px){.preview-stage{height:350px;min-height:330px;padding:8px}.garment-svg{width:100%;max-width:340px;height:100%;}}
