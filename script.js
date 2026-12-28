@@ -169,9 +169,12 @@ function updatePreview(){
   $('#pocketShape').style.display=isHoodie?'block':'none';
   shape.setAttribute('d',isHoodie?'M120 75 L150 50 C162 30 177 20 200 20 C223 20 238 30 250 50 L280 75 L330 115 L294 166 L270 151 L270 365 L130 365 L130 151 L106 166 L70 115 Z':'M78 85 L128 48 C144 31 161 25 180 25 L220 25 C239 25 256 31 272 48 L322 85 L286 140 L259 125 L259 360 L141 360 L141 125 L114 140 Z');
   $('#pocketShape').setAttribute('d','M165 285 L235 285 L235 326 Q200 343 165 326 Z');
+  $('#necklineShape').setAttribute('cy',isHoodie?'91':'66');
+  $('#necklineShape').setAttribute('rx',isHoodie?'23':'31');
+  $('#necklineShape').setAttribute('ry',isHoodie?'12':'15');
   const palette={'Black':'#171717','Off-white':'#e9e3d8','Stone':'#b9ad9b','Grey':'#8b8d8d','Navy':'#242e3d'};
   stage.classList.toggle('light-garment',['Off-white','Stone'].includes(colour));
-  $$('.garment-svg path').forEach(path=>{path.style.fill=palette[colour]||'#171717';});
+  $('.garment-svg path, .garment-svg ellipse').forEach(shape=>{if(shape.id!=='necklineShape')shape.style.fill=palette[colour]||'#171717';});
   const text=$('#designText').value.trim();
   $('#overlayText').textContent=text||'YOUR DESIGN';
   overlay.classList.remove('left-chest','back-centre','sleeve');
