@@ -89,3 +89,13 @@
 .color-swatch.active>span{outline-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset;}
 .color-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px;}
 @media(max-width:650px){.color-swatches{gap:10px}.color-swatch{min-width:43px}.color-swatch>span{width:29px;height:29px}.color-swatch small{font-size:7px}}
+
+
+/* Custom product photo: full square fit + garment-only live colour tint */
+.custom-intro-image{display:grid;place-items:center;min-height:0;flex:1;overflow:hidden;padding:8px 0 14px;}
+.custom-product-photo{position:relative;width:100%;max-width:520px;aspect-ratio:1/1;overflow:hidden;margin:auto;background:transparent;}
+.custom-product-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;padding:0;filter:none;}
+.photo-shirt-tint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.photo-shirt-tint path{fill:#242321;mix-blend-mode:color;opacity:.8;transition:fill .25s ease,opacity .25s ease;}
+.custom-intro-card{min-height:600px;}
+@media(max-width:650px){.custom-intro-card{min-height:0}.custom-intro-image{min-height:0;padding:5px 0 12px}.custom-product-photo{width:min(100%,430px);}}
