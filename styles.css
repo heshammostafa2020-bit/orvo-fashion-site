@@ -99,3 +99,12 @@
 .photo-shirt-tint path{fill:#242321;mix-blend-mode:color;opacity:.8;transition:fill .25s ease,opacity .25s ease;}
 .custom-intro-card{min-height:600px;}
 @media(max-width:650px){.custom-intro-card{min-height:0}.custom-intro-image{min-height:0;padding:5px 0 12px}.custom-product-photo{width:min(100%,430px);}}
+
+
+/* KINFORD photo preview: full fit with real pixel-level garment recolouring */
+.custom-product-photo-wrap{position:relative;width:100%;max-width:520px;aspect-ratio:1/1;margin:auto;display:grid;place-items:center;overflow:hidden;}
+.custom-product-photo{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:1/1;background:transparent;}
+.custom-reference-source{display:none!important;}
+.photo-shirt-tint{display:none!important;}
+.custom-intro-image{display:grid;place-items:center;min-height:0;flex:1;overflow:hidden;padding:8px 0 14px;}
+@media(max-width:650px){.custom-product-photo-wrap{width:min(100%,430px)}.custom-intro-image{padding:5px 0 12px}}
