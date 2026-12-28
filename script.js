@@ -181,6 +181,8 @@ function updatePreview(){
   const image=$('#overlayImage');
   const palette={'Black':'#242321','Off-white':'#e9e4da','Stone':'#b9ad9d','Grey':'#85898a','Navy':'#263447'};
   const fabric=palette[colour]||palette.Black;
+  $('#photoShirtTint').setAttribute('fill',fabric);
+  $('#photoShirtTint').setAttribute('opacity',colour==='Black'?'.08':'.78');
   shape.setAttribute('fill',fabric);
   hood.setAttribute('fill',fabric);
   $('#fabricOverlay').setAttribute('fill','url(#fabricShade)');
