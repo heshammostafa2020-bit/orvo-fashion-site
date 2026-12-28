@@ -39,6 +39,60 @@ function filterProducts(filter){
 $$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>filterProducts(btn.dataset.filter)));
 $$('#mainNav a[data-gender]').forEach(link=>link.addEventListener('click',()=>filterProducts(link.dataset.gender)));
 
+
+/* Product image zoom and product details. */
+const productUI=document.createElement('div');
+productUI.innerHTML=`
+  <div class="orvo-modal-backdrop" id="productModalBackdrop" aria-hidden="true">
+    <section class="orvo-product-modal" role="dialog" aria-modal="true" aria-label="Product details">
+      <button class="orvo-modal-close" id="productModalClose" aria-label="Close">×</button>
+      <div class="orvo-modal-photo"><img id="modalProductImage" alt=""></div>
+      <div class="orvo-modal-info"><p class="eyebrow">ORVO ORIGINALS</p><h2 id="modalProductName"></h2><strong id="modalProductPrice"></strong><p id="modalProductDetails"></p>
+        <label>SIZE<select id="modalProductSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+        <label>COLOUR<select id="modalProductColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label>
+        <button class="button button-dark" id="modalAddToBag">Add to bag <span>+</span></button>
+      </div>
+    </section>
+  </div>
+  <div class="orvo-lightbox" id="productLightbox" aria-hidden="true"><button id="lightboxClose" aria-label="Close image">×</button><img id="lightboxImage" alt="Product enlarged"></div>`;
+document.body.appendChild(productUI);
+let activeProduct=null;
+function openProductDetails(product){
+  activeProduct=product;
+  $('#modalProductImage').src=product.image;
+  $('#modalProductImage').alt=product.name;
+  $('#modalProductName').textContent=product.name;
+  $('#modalProductPrice').textContent=money(product.price);
+  $('#modalProductDetails').textContent=product.details;
+  const defaultColor=product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Off-white':product.details.includes('Stone')?'Stone':product.details.includes('Midnight')?'Navy':'Black';
+  $('#modalProductColor').value=defaultColor;
+  $('#productModalBackdrop').classList.add('open');
+  $('#productModalBackdrop').setAttribute('aria-hidden','false');
+}
+function closeProductDetails(){
+  $('#productModalBackdrop').classList.remove('open');
+  $('#productModalBackdrop').setAttribute('aria-hidden','true');
+}
+$('.product-card').forEach(card=>{
+  const product=products.find(item=>item.id===card.dataset.id);
+  const image=card.querySelector('.product-image img');
+  image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Enlarge '+product.name);
+  image.addEventListener('click',()=>{
+    $('#lightboxImage').src=product.image;$('#productLightbox').classList.add('open');$('#productLightbox').setAttribute('aria-hidden','false');
+  });
+  image.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();image.click();}});
+  const meta=card.querySelector('.product-meta');
+  meta.tabIndex=0;meta.setAttribute('role','button');meta.setAttribute('aria-label','View details for '+product.name);
+  meta.addEventListener('click',()=>openProductDetails(product));
+  meta.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails(product);}});
+});
+$('#productModalClose').addEventListener('click',closeProductDetails);
+$('#productModalBackdrop').addEventListener('click',event=>{if(event.target.id==='productModalBackdrop')closeProductDetails();});
+$('#modalAddToBag').addEventListener('click',()=>{if(activeProduct){addProductToBag(activeProduct,$('#modalProductSize').value,$('#modalProductColor').value);closeProductDetails();openBag();}});
+$('#lightboxClose').addEventListener('click',()=>{$('#productLightbox').classList.remove('open');$('#productLightbox').setAttribute('aria-hidden','true');});
+$('#productLightbox').addEventListener('click',event=>{if(event.target.id==='productLightbox')$('#lightboxClose').click();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#lightboxClose').click();closeProductDetails();}});
+
 // Bag drawer and demo cart.
 function openBag(){ $('#bagDrawer').classList.add('open');$('#drawerBackdrop').classList.add('open');$('#bagDrawer').setAttribute('aria-hidden','false'); }
 function closeBag(){ $('#bagDrawer').classList.remove('open');$('#drawerBackdrop').classList.remove('open');$('#bagDrawer').setAttribute('aria-hidden','true'); }
@@ -48,10 +102,16 @@ function renderCart(){
   const count=cart.reduce((sum,item)=>sum+item.qty,0);const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
   $('#bagCount').textContent=count;$('#drawerCount').textContent='('+count+')';$('#bagSubtotal').textContent=money(subtotal);
   if(!cart.length){$('#bagItems').innerHTML='<div class="empty-bag">Your bag is waiting.<br><a href="#shop" id="continueShopping">Discover the collection ↗</a></div>';$('#continueShopping').addEventListener('click',closeBag);return;}
-  $('#bagItems').innerHTML=cart.map(item=>`<div class="bag-item"><img class="bag-thumb" src="${item.image}" alt=""><div><h4>${item.name}</h4><p>${item.details} · Qty ${item.qty}</p></div><div><strong>${money(item.price*item.qty)}</strong><button class="remove-item" data-remove="${item.id}" aria-label="Remove ${item.name}">×</button></div></div>`).join('');
-  $$('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(item=>item.id!==btn.dataset.remove);renderCart();}));
+  $('#bagItems').innerHTML=cart.map(item=>`<div class="bag-item"><img class="bag-thumb" src="${item.image}" alt=""><div><h4>${item.name}</h4><p>${item.details} · Size ${item.size} · ${item.color} · Qty ${item.qty}</p></div><div><strong>${money(item.price*item.qty)}</strong><button class="remove-item" data-remove="${item.key}" aria-label="Remove ${item.name}">×</button></div></div>`).join('');
+  $('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(item=>item.key!==btn.dataset.remove);renderCart();}));
 }
-$$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);const existing=cart.find(p=>p.id===product.id);if(existing)existing.qty++;else cart.push({...product,qty:1});renderCart();showToast(product.name+' added to your bag');}));
+function addProductToBag(product,size='M',color='Black'){
+  const key=product.id+'-'+size+'-'+color;
+  const existing=cart.find(item=>item.key===key);
+  if(existing)existing.qty++;else cart.push({...product,key,size,color,qty:1});
+  renderCart();showToast(product.name+' added to your bag');
+}
+$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);addProductToBag(product,'M',product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Cream':product.details.includes('Stone')?'Stone':'Black');}));
 $('#checkoutButton').addEventListener('click',()=>showToast('Checkout is a demo only — online payments are not connected yet.'));
 
 // Custom order upload and the two ways to start.
