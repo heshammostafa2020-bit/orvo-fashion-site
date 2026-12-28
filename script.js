@@ -217,6 +217,16 @@ function updatePreview(){
   if(image.getAttribute('visibility')==='visible') overlayText.setAttribute('visibility','hidden');
   else overlayText.setAttribute('visibility','visible');
 }
+$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener('click',()=>{
+  const value=button.dataset.color;
+  $('#customColor').value=value;
+  $('#customColorSwatches .color-swatch').forEach(swatch=>{
+    const selected=swatch===button;
+    swatch.classList.toggle('active',selected);
+    swatch.setAttribute('aria-pressed',String(selected));
+  });
+  updatePreview();
+}));
 ['customProduct','customColor','customFit','designText','placement'].forEach(id=>{
   const field=$('#'+id);
   field.addEventListener('input',updatePreview);
