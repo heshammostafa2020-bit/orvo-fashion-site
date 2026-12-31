@@ -1,12 +1,12 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const products = [
-  {id:'01',name:'The Form Hoodie',price:1450,details:'Men · Stone / Heavyweight',image:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80'},
-  {id:'02',name:'The Essential Tee',price:690,details:'Women · Soft white / Relaxed',image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80'},
-  {id:'03',name:'The Outline Tee',price:790,details:'Men · Washed black / Boxy',image:'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=500&q=80'},
+  {id:'01',name:'The Form Hoodie',price:1450,details:'Men · Stone / Heavyweight',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (1).jpeg'},
+  {id:'02',name:'The Essential Tee',price:690,details:'Women · Soft white / Relaxed',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (11).jpeg'},
+  {id:'03',name:'The Outline Tee',price:790,details:'Men · Washed black / Boxy',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg'},
   {id:'04',name:'The Sunday Hoodie',price:1390,details:'Women · Oat / Relaxed fit',image:'https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=500&q=80'},
-  {id:'05',name:'The Afterhours Hoodie',price:1550,details:'Men · Midnight / Oversized',image:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80'},
-  {id:'06',name:'The Muse Tee',price:720,details:'Women · Cream / Easy fit',image:'https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=500&q=80'}
+  {id:'05',name:'The Afterhours Hoodie',price:1550,details:'Men · Midnight / Oversized',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (2).jpeg'},
+  {id:'06',name:'The Muse Tee',price:720,details:'Women · Cream / Easy fit',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (12).jpeg'}
 ];
 let cart = [];
 let toastTimer;
