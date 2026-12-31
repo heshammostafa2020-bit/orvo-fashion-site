@@ -35,9 +35,9 @@ function filterProducts(filter){
     if(matches)shown++;
   });
   $('#resultCount').textContent=String(shown).padStart(2,'0')+' PIECES';
-  $('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
+  $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
 }
-$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
+$$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
   filterProducts(btn.dataset.filter);
   $('#shop').scrollIntoView({behavior:'smooth',block:'start'});
 }));
