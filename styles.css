@@ -117,3 +117,45 @@
 #garmentShape{stroke:rgba(255,255,255,.10);stroke-width:1.5;stroke-linejoin:round;}
 #garmentDetails path{stroke-linecap:round;stroke-linejoin:round;}
 #teeCollar{stroke:rgba(255,255,255,.25);}
+
+
+/* KINFORD full product photo gallery */
+.kinford-full-gallery{
+  width:var(--page);
+  margin:0 auto;
+  padding:72px 0 100px;
+  border-top:1px solid var(--line);
+}
+.kinford-full-gallery .section-heading{margin-bottom:38px}
+.kinford-gallery-group{margin:0 0 54px}
+.kinford-gallery-group>h3{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:0 0 14px;margin:0 0 20px;
+  border-bottom:1px solid var(--line);
+  font-size:10px;font-weight:600;letter-spacing:.16em;
+}
+.kinford-gallery-group>h3 span{
+  color:var(--muted);font-size:8px;font-weight:400;letter-spacing:.12em;
+}
+.kinford-gallery-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
+}
+.kinford-photo{
+  min-width:0;margin:0;aspect-ratio:4/5;
+  background:var(--cream);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.kinford-photo img{
+  display:block;width:100%;height:100%;
+  object-fit:contain;object-position:center;
+}
+@media(max-width:900px){
+  .kinford-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .kinford-full-gallery{padding:56px 0 75px}
+}
+@media(max-width:560px){
+  .kinford-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kinford-gallery-group{margin-bottom:38px}
+  .kinford-full-gallery .section-heading{display:block}
+  .kinford-full-gallery .section-aside{margin-top:16px}
+}
