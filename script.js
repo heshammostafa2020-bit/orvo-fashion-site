@@ -1,13 +1,41 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const products = [
-  {id:'01',name:'The Form Hoodie',price:1450,details:'Men · Stone / Heavyweight',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (1).jpeg'},
-  {id:'02',name:'The Essential Tee',price:690,details:'Women · Soft white / Relaxed',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (11).jpeg'},
-  {id:'03',name:'The Outline Tee',price:790,details:'Men · Washed black / Boxy',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg'},
-  {id:'04',name:'The Sunday Hoodie',price:1390,details:'Women · Oat / Relaxed fit',image:'https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=500&q=80'},
-  {id:'05',name:'The Afterhours Hoodie',price:1550,details:'Men · Midnight / Oversized',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (2).jpeg'},
-  {id:'06',name:'The Muse Tee',price:720,details:'Women · Cream / Easy fit',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (12).jpeg'}
+  {id:'MH01',name:'The Form Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (1).jpeg',target:'menHoodiesGrid'},
+  {id:'MH02',name:'The Afterhours Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (2).jpeg',target:'menHoodiesGrid'},
+  {id:'MH03',name:'Men Hoodie 03',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (3).jpeg',target:'menHoodiesGrid'},
+  {id:'MH04',name:'Men Hoodie 04',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (4).jpeg',target:'menHoodiesGrid'},
+  {id:'MH05',name:'Men Hoodie 05',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (5).jpeg',target:'menHoodiesGrid'},
+  {id:'MH06',name:'Men Hoodie 06',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (6).jpeg',target:'menHoodiesGrid'},
+  {id:'MH07',name:'Men Hoodie 07',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg',target:'menHoodiesGrid'},
+  {id:'MH08',name:'Men Hoodie 08',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (8).jpeg',target:'menHoodiesGrid'},
+  {id:'MH09',name:'Men Hoodie 09',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (9).jpeg',target:'menHoodiesGrid'},
+  {id:'MH10',name:'Men Hoodie 10',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (10).jpeg',target:'menHoodiesGrid'},
+  {id:'MT01',name:'The Outline Tee',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg',target:'menTshirtsGrid'},
+  {id:'MT02',name:'Men T-shirt 02',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (8).jpeg',target:'menTshirtsGrid'},
+  {id:'MT03',name:'Men T-shirt 03',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (9).jpeg',target:'menTshirtsGrid'},
+  {id:'MT04',name:'Men T-shirt 04',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (10).jpeg',target:'menTshirtsGrid'},
+  {id:'WT01',name:'The Essential Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (11).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT02',name:'The Muse Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (12).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT03',name:'Women T-shirt 03',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (13).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT04',name:'Women T-shirt 04',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (14).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT05',name:'Women T-shirt 05',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (15).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT06',name:'Women T-shirt 06',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (16).jpeg',target:'womenTshirtsGrid'}
 ];
+products.forEach(product=>{
+  const card=document.createElement('article');
+  card.className='product-card';
+  card.dataset.gender=product.gender;
+  card.dataset.type=product.type;
+  card.dataset.id=product.id;
+  card.innerHTML=`
+    <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"><span class="product-tag">KINFORD ORIGINALS</span><button class="quick-add" data-add="${product.id}">Add to bag <b>+</b></button></div>
+    <div class="product-meta"><div><h3>${product.name}</h3><p>${product.details}</p></div><strong>${money(product.price)}</strong></div>
+    <div class="product-style">${product.gender==='men'?'MEN':'WOMEN'} · ${product.type==='hoodie'?'HOODIE':'T-SHIRT'}</div>
+  `;
+  document.getElementById(product.target).appendChild(card);
+});
+
 let cart = [];
 let toastTimer;
 function money(amount){return 'EGP ' + amount.toLocaleString('en-US');}
@@ -35,6 +63,7 @@ function filterProducts(filter){
     if(matches)shown++;
   });
   $('#resultCount').textContent=String(shown).padStart(2,'0')+' PIECES';
+  $('.kinford-category-section').forEach(section=>{section.hidden=!$('.product-card',section).some(card=>!card.hidden);});
   $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
 }
 $$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
