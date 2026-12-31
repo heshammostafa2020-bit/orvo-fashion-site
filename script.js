@@ -272,7 +272,9 @@ $$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener
   field.addEventListener('input',updatePreview);
   field.addEventListener('change',updatePreview);
 });
-$('#customReferenceSource').addEventListener('load',()=>renderReferenceColour($('#customColor').value));
+const referenceSource=$('#customReferenceSource');
+referenceSource.addEventListener('load',()=>renderReferenceColour($('#customColor').value));
+if(referenceSource.complete&&referenceSource.naturalWidth)renderReferenceColour($('#customColor').value);
 updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
