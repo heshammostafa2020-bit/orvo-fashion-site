@@ -63,7 +63,7 @@ function filterProducts(filter){
     if(matches)shown++;
   });
   $('#resultCount').textContent=String(shown).padStart(2,'0')+' PIECES';
-  $('.kinford-category-section').forEach(section=>{section.hidden=!$('.product-card',section).some(card=>!card.hidden);});
+  $$('.kinford-category-section').forEach(section=>{section.hidden=!$$('.product-card',section).some(card=>!card.hidden);});
   $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
 }
 $$('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
