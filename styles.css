@@ -108,3 +108,12 @@
 .photo-shirt-tint{display:none!important;}
 .custom-intro-image{display:grid;place-items:center;min-height:0;flex:1;overflow:hidden;padding:8px 0 14px;}
 @media(max-width:650px){.custom-product-photo-wrap{width:min(100%,430px)}.custom-intro-image{padding:5px 0 12px}}
+
+
+/* Refined KINFORD custom garment preview */
+#hoodShape{display:none!important;}
+#teeCollar{display:block;}
+.garment-svg{width:100%;height:100%;max-height:460px;overflow:visible;filter:drop-shadow(0 18px 20px rgba(24,24,24,.12));}
+#garmentShape{stroke:rgba(255,255,255,.10);stroke-width:1.5;stroke-linejoin:round;}
+#garmentDetails path{stroke-linecap:round;stroke-linejoin:round;}
+#teeCollar{stroke:rgba(255,255,255,.25);}
