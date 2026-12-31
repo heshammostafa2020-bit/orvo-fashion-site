@@ -35,7 +35,7 @@ function filterProducts(filter){
     if(matches)shown++;
   });
   $('#resultCount').textContent=String(shown).padStart(2,'0')+' PIECES';
-  $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
+  $$$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));
 }
 $('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
   filterProducts(btn.dataset.filter);
@@ -43,7 +43,7 @@ $('.filter-tab').forEach(btn=>btn.addEventListener('click',()=>{
 }));
 
 // Main navigation: Men and Women always open their own filtered collection.
-$('#mainNav a[data-gender]').forEach(link=>link.addEventListener('click',event=>{
+$$('#mainNav a[data-gender]').forEach(link=>link.addEventListener('click',event=>{
   event.preventDefault();
   const gender=link.dataset.gender;
   filterProducts(gender);
