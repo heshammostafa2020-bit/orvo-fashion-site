@@ -286,7 +286,7 @@ function updatePreview(){
   image.setAttribute('width',p.w);image.setAttribute('height',p.h);
   overlayText.setAttribute('x',p.tx);overlayText.setAttribute('y',p.ty);
   overlayText.textContent=$('#designText').value.trim()||'YOUR DESIGN';
-  overlayText.setAttribute('fill',colour==='Off-white'||colour==='Stone'||colour==='Grey'?'#26231f':'#f7f3eb');
+  overlayText.setAttribute('fill','#26231f');
   overlayText.setAttribute('font-family','DM Sans, Arial, sans-serif');
   overlayText.setAttribute('font-size',placement==='Sleeve'?'13':'17');
   overlayText.setAttribute('font-weight','700');
