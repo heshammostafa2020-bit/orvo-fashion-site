@@ -172,7 +172,7 @@ $('#designFile').addEventListener('change',event=>{
     designObjectUrl=URL.createObjectURL(file);
     image.setAttribute('href',designObjectUrl);
     image.setAttribute('visibility','visible');
-    $('#overlayText').setAttribute('visibility','hidden');
+    $('#overlayText').setAttribute('visibility','visible');
   }else{
     image.removeAttribute('href');
     image.setAttribute('visibility','hidden');
@@ -294,8 +294,7 @@ function updatePreview(){
   const isBack=placement==='Back centre';
   $('#previewStage').classList.toggle('back-view',isBack);
   $('#previewStage').setAttribute('aria-label',isBack?'Back view concept preview':'Front view concept preview');
-  if(image.getAttribute('visibility')==='visible') overlayText.setAttribute('visibility','hidden');
-  else overlayText.setAttribute('visibility','visible');
+  overlayText.setAttribute('visibility','visible');
 }
 $$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener('click',()=>{
   const value=button.dataset.color;
