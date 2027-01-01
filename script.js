@@ -155,58 +155,526 @@ function addProductToBag(product,size='M',color='Black'){
 $$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);addProductToBag(product,'M',product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Cream':product.details.includes('Stone')?'Stone':'Black');}));
 $('#checkoutButton').addEventListener('click',()=>showToast('Checkout is a demo only — online payments are not connected yet.'));
 
-// Custom order upload and the two ways to start.
+/* ============================================================
+   KINFORD CUSTOM STUDIO
+   ============================================================ */
+
+// Shop WhatsApp number in international format, digits only (no +, no spaces, no dashes).
+// This is the single place to change it: it feeds the wa.me link and the number shown in the UI.
+const SHOP_WHATSAPP_NUMBER = '201090782822';
+const SHOP_WHATSAPP_DISPLAY = '+20 109 078 2822';
+
+const TEE = {
+  shape: 'M252 108 L348 108 L450 144 C490 158 524 190 548 236 C544 274 532 302 516 318 C486 300 462 274 450 250 C456 340 460 460 460 556 C410 570 190 570 140 556 C140 460 144 340 150 250 C138 274 114 300 84 318 C68 302 56 274 52 236 C76 190 110 158 150 144 L252 108 Z',
+  neckFront: 'M254 108 C282 117 318 117 346 108 C342 164 258 164 254 108 Z',
+  neckBack: 'M254 108 C282 117 318 117 346 108 C340 132 260 132 254 108 Z',
+  collarFront: 'M254 108 C258 164 342 164 346 108',
+  collarBack: 'M254 108 C260 132 340 132 346 108',
+  collarTop: 'M254 108 C282 117 318 117 346 108',
+  seams: {
+    shoulderSeamL: 'M254 110 C224 118 186 130 154 146',
+    shoulderSeamR: 'M346 110 C376 118 414 130 446 146',
+    sleeveSeamL: 'M150 152 C143 186 145 220 150 250',
+    sleeveSeamR: 'M450 152 C457 186 455 220 450 250',
+    hemSeam: 'M144 540 C200 554 400 554 456 540',
+    sideSeamL: 'M148 300 C142 380 142 460 144 536',
+    sideSeamR: 'M452 300 C458 380 458 460 456 536'
+  }
+};
+
+const HOODIE = {
+  shape: 'M252 108 L348 108 C380 108 424 122 452 146 C494 160 528 176 544 202 C552 226 554 258 552 300 C548 326 534 340 518 340 C498 340 480 332 470 320 C456 296 448 274 444 254 C448 350 452 470 454 584 C404 598 196 598 146 584 C148 470 152 350 156 254 C152 274 144 296 130 320 C120 332 102 340 82 340 C66 340 52 326 48 300 C46 258 48 226 56 202 C72 176 106 160 148 146 C176 122 220 108 252 108 Z',
+  neckFront: '',
+  neckBack: '',
+  collarFront: '',
+  collarBack: '',
+  collarTop: '',
+  seams: {
+    shoulderSeamL: '',
+    shoulderSeamR: '',
+    sleeveSeamL: 'M156 168 C150 200 152 230 156 254',
+    sleeveSeamR: 'M444 168 C450 200 448 230 444 254',
+    hemSeam: 'M150 566 C210 580 390 580 450 566',
+    sideSeamL: 'M154 310 C148 390 148 480 150 562',
+    sideSeamR: 'M446 310 C452 390 452 480 450 562'
+  },
+  pocket: 'M182 424 L418 424 L418 520 C418 532 410 538 398 538 L202 538 C190 538 182 532 182 520 Z',
+  pocketTop: 'M182 424 L418 424',
+  cuffL: 'M50 296 C52 318 60 332 74 338 C90 342 106 340 114 336',
+  cuffR: 'M550 296 C548 318 540 332 526 338 C510 342 494 340 486 336',
+  hoodFront: 'M228 136 C216 72 256 46 300 46 C344 46 384 72 372 136 C356 160 244 160 228 136 Z',
+  hoodOpening: 'M256 128 C256 92 344 92 344 128 C334 158 266 158 256 128 Z',
+  hoodEdge: 'M230 138 C220 78 258 52 300 52 C342 52 380 78 370 138',
+  hoodBack: 'M198 214 C188 132 240 74 300 74 C360 74 412 132 402 214 C396 240 204 240 198 214 Z',
+  drawstringL: 'M274 142 C268 180 270 214 266 250',
+  drawstringR: 'M326 142 C332 180 330 214 334 250'
+};
+
+// Print boxes in garment coordinates. rot is in degrees, sleeve prints follow the sleeve.
+const PRINT_BOXES = {
+  tshirt: {
+    'Front centre': {cx:300, cy:296, w:180, h:146, rot:0},
+    'Left chest':   {cx:392, cy:232, w:92,  h:64,  rot:0},
+    'Back centre':  {cx:300, cy:246, w:186, h:152, rot:0},
+    'Sleeve':       {cx:502, cy:236, w:50,  h:64,  rot:40}
+  },
+  hoodie: {
+    'Front centre': {cx:300, cy:300, w:180, h:130, rot:0},
+    'Left chest':   {cx:394, cy:232, w:90,  h:62,  rot:0},
+    'Back centre':  {cx:300, cy:268, w:186, h:150, rot:0},
+    'Sleeve':       {cx:512, cy:258, w:52,  h:66,  rot:40}
+  }
+};
+
+const GARMENT_COLOURS = {
+  'Black':     {base:'#242321', rib:'#3a362f', ink:'#f2ebde', foldDark:'#000000', foldLight:'#ffffff', edge:'rgba(255,255,255,.14)', blend:'normal',   dark:true},
+  'Off-white': {base:'#e9e4da', rib:'#f6f2e9', ink:'#23211d', foldDark:'#4a443a', foldLight:'#ffffff', edge:'rgba(60,52,40,.20)',   blend:'multiply', dark:false},
+  'Stone':     {base:'#b9ad9d', rib:'#c9beae', ink:'#241f19', foldDark:'#4c4234', foldLight:'#fffaf0', edge:'rgba(60,50,36,.22)',   blend:'multiply', dark:false},
+  'Grey':      {base:'#85898a', rib:'#979b9c', ink:'#1d1e1d', foldDark:'#25282a', foldLight:'#ffffff', edge:'rgba(30,32,34,.24)',   blend:'multiply', dark:false},
+  'Navy':      {base:'#263447', rib:'#36475f', ink:'#f0e9dc', foldDark:'#000000', foldLight:'#c8d6ea', edge:'rgba(255,255,255,.13)', blend:'normal',   dark:true}
+};
+
+const FIT_TRANSFORMS = {
+  Regular: 'translate(0 0) scale(1 1)',
+  Relaxed: 'translate(300 130) scale(1.035 1.005) translate(-300 -130)',
+  Oversized: 'translate(300 130) scale(1.085 1.02) translate(-300 -130)'
+};
+
+const previewStage = $('#previewStage');
+const svgEl = (id) => document.getElementById(id);
+let uploadedDesign = {image:null, underbase:null, name:'', isImage:false};
+
+function currentColour(){ return GARMENT_COLOURS[$('#customColor').value] || GARMENT_COLOURS.Black; }
+
+function paintGarment(colour){
+  const c = GARMENT_COLOURS[colour] || GARMENT_COLOURS.Black;
+  previewStage.style.setProperty('--garment', c.base);
+  previewStage.style.setProperty('--garment-ink', c.ink);
+  previewStage.style.setProperty('--garment-edge', c.edge);
+  previewStage.style.setProperty('--fold-dark', c.foldDark);
+  previewStage.style.setProperty('--fold-light', c.foldLight);
+  previewStage.style.setProperty('--fold-dark-opacity', c.dark ? '.34' : '.26');
+  previewStage.style.setProperty('--fold-light-opacity', c.dark ? '.16' : '.24');
+  previewStage.style.setProperty('--fold-mid-opacity', c.dark ? '.09' : '.11');
+  previewStage.style.setProperty('--wash-light', c.dark ? '.95' : '.55');
+  previewStage.style.setProperty('--wash-side', c.dark ? '.9' : '1.35');
+  previewStage.style.setProperty('--garment-rib', c.rib);
+  previewStage.style.setProperty('--print-blend', c.blend);
+}
+
+function shapeGarment(){
+  const type = $('#customProduct').value === 'Hoodie' ? 'hoodie' : 'tshirt';
+  const isHoodie = type === 'hoodie';
+  const placement = $('#placement').value;
+  const view = placement === 'Back centre' ? 'back' : 'front';
+  const g = isHoodie ? HOODIE : TEE;
+
+  svgEl('garmentShape').setAttribute('d', g.shape);
+  svgEl('garmentClipPath').setAttribute('d', g.shape);
+  svgEl('garmentOutline').setAttribute('d', g.shape);
+  svgEl('garmentFit').setAttribute('transform', FIT_TRANSFORMS[$('#customFit').value] || FIT_TRANSFORMS.Regular);
+
+  // Neckline: the opening is cut out of the front, the back sits higher.
+  const showNeck = !isHoodie;
+  svgEl('neckParts').style.display = showNeck ? '' : 'none';
+  if (showNeck) {
+    svgEl('neckOpening').setAttribute('d', view === 'back' ? g.neckBack : g.neckFront);
+    svgEl('collarBand').setAttribute('d', view === 'back' ? g.collarBack : g.collarFront);
+    svgEl('collarTopLine').setAttribute('d', g.collarTop);
+  }
+
+  // Hoodie parts.
+  svgEl('hoodieClipped').style.display = isHoodie ? '' : 'none';
+  svgEl('hoodieFront').style.display = isHoodie ? '' : 'none';
+  if (isHoodie) {
+    svgEl('pocketShape').setAttribute('d', view === 'back' ? '' : g.pocket);
+    svgEl('pocketTop').setAttribute('d', view === 'back' ? '' : g.pocketTop);
+    svgEl('cuffL').setAttribute('d', g.cuffL);
+    svgEl('cuffR').setAttribute('d', g.cuffR);
+    svgEl('hoodShape').setAttribute('d', view === 'back' ? '' : g.hoodFront);
+    svgEl('hoodOpening').setAttribute('d', view === 'back' ? '' : g.hoodOpening);
+    svgEl('hoodEdge').setAttribute('d', view === 'back' ? '' : g.hoodEdge);
+    svgEl('hoodBack').setAttribute('d', view === 'back' ? g.hoodBack : '');
+    const strings = view === 'front';
+    svgEl('drawstringL').setAttribute('d', strings ? g.drawstringL : '');
+    svgEl('drawstringR').setAttribute('d', strings ? g.drawstringR : '');
+  } else {
+    svgEl('hoodBack').setAttribute('d', '');
+  }
+
+  Object.keys(g.seams).forEach(id => svgEl(id).setAttribute('d', g.seams[id]));
+  return {type, view, isHoodie, placement};
+}
+
+function placePrint(ctx){
+  const boxes = PRINT_BOXES[ctx.type];
+  const box = boxes[ctx.placement] || boxes['Front centre'];
+  svgEl('printLayer').setAttribute('transform', `translate(${box.cx} ${box.cy}) rotate(${box.rot})`);
+  svgEl('printLayer').setAttribute('clip-path', 'url(#printClip)');
+  const clip = svgEl('printClipRect');
+  clip.setAttribute('x', -(box.w / 2 + 6));
+  clip.setAttribute('y', -(box.h / 2 + 6));
+  clip.setAttribute('width', box.w + 12);
+  clip.setAttribute('height', box.h + 12);
+  const overPrint = document.querySelectorAll('.fold-over-print, .fold-over-print-light');
+  overPrint.forEach(el => el.setAttribute('clip-path', 'url(#printClip)'));
+  return box;
+}
+
+function drawText(box){
+  const text = svgEl('printText');
+  const value = ($('#designText').value || '').trim();
+  text.textContent = value || 'YOUR DESIGN';
+  text.setAttribute('opacity', value ? '.97' : '.42');
+  const base = 46;
+  text.setAttribute('font-size', base);
+  text.style.letterSpacing = (base * 0.11) + 'px';
+  let size = base;
+  const length = text.getComputedTextLength ? text.getComputedTextLength() : 0;
+  if (length > box.w) size = Math.max(9, base * (box.w / length));
+  const heightCap = box.h * (value ? 0.62 : 0.5);
+  if (size > heightCap) size = heightCap;
+  text.setAttribute('font-size', size.toFixed(1));
+  text.style.letterSpacing = (size * 0.11).toFixed(2) + 'px';
+  text.setAttribute('visibility', 'visible');
+  svgEl('printImage').setAttribute('visibility', 'hidden');
+  svgEl('printUnderbase').setAttribute('visibility', 'hidden');
+}
+
+function drawImage(box, colour){
+  const image = svgEl('printImage');
+  const underbase = svgEl('printUnderbase');
+  if (!uploadedDesign.image) {
+    image.setAttribute('visibility', 'hidden');
+    underbase.setAttribute('visibility', 'hidden');
+    return false;
+  }
+  const x = -box.w / 2, y = -box.h / 2;
+  image.setAttribute('href', uploadedDesign.image);
+  image.setAttribute('x', x); image.setAttribute('y', y);
+  image.setAttribute('width', box.w); image.setAttribute('height', box.h);
+  image.setAttribute('visibility', 'visible');
+  if (uploadedDesign.underbase && colour.dark) {
+    underbase.setAttribute('href', uploadedDesign.underbase);
+    underbase.setAttribute('x', x); underbase.setAttribute('y', y);
+    underbase.setAttribute('width', box.w); underbase.setAttribute('height', box.h);
+    underbase.setAttribute('visibility', 'visible');
+    underbase.setAttribute('opacity', '0.92');
+  } else {
+    underbase.setAttribute('visibility', 'hidden');
+  }
+  svgEl('printText').setAttribute('visibility', 'hidden');
+  return true;
+}
+
+function updatePreview(){
+  const colourName = $('#customColor').value;
+  const colour = currentColour();
+  paintGarment(colourName);
+  const ctx = shapeGarment();
+  const box = placePrint(ctx);
+  const hasImage = drawImage(box, colour);
+  if (!hasImage) drawText(box);
+  if (typeof renderReferenceColour === 'function') renderReferenceColour(colourName);
+  previewStage.classList.toggle('back-view', ctx.view === 'back');
+  svgEl('previewBadge').textContent = ctx.view === 'back' ? 'BACK VIEW' : 'FRONT VIEW';
+  const caption = $('#previewCaption');
+  if (caption) {
+    caption.innerHTML = [
+      `<b>${$('#customProduct').value}</b>`,
+      `<span>/</span><b>${colourName}</b>`,
+      `<span>/</span><b>${$('#customFit').value}</b>`,
+      `<span>/</span><b>${ctx.placement}</b>`
+    ].join('');
+  }
+  previewStage.setAttribute('aria-label', `${ctx.view === 'back' ? 'Back' : 'Front'} view of a ${colourName.toLowerCase()} ${ctx.isHoodie ? 'hoodie' : 't-shirt'}, ${ctx.placement.toLowerCase()} placement`);
+}
+
+/* Turn an uploaded reference into print-ready layers: the artwork with a white
+   background knocked out, plus a white underbase so dark artwork stays visible
+   on dark garments, the way a real screen print is built. */
+function prepareDesign(file){
+  return new Promise(resolve => {
+    if (!file || !file.type.startsWith('image/')) { resolve(null); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1200;
+      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const frame = ctx.getImageData(0, 0, w, h);
+      const px = frame.data;
+      // Only knock out a background when the corners are white, so photos stay intact.
+      const corner = (x, y) => { const i = (y * w + x) * 4; return Math.min(px[i], px[i + 1], px[i + 2]); };
+      const corners = [corner(1,1), corner(w-2,1), corner(1,h-2), corner(w-2,h-2)];
+      const whiteBackground = corners.every(v => v > 238);
+      if (whiteBackground) {
+        for (let i = 0; i < px.length; i += 4) {
+          const min = Math.min(px[i], px[i + 1], px[i + 2]);
+          const keep = Math.max(0, Math.min(1, (246 - min) / 26));
+          if (keep < 1) px[i + 3] = Math.round(px[i + 3] * keep);
+        }
+        ctx.putImageData(frame, 0, 0);
+      }
+      const main = canvas.toDataURL('image/png');
+      // White underbase silhouette, slightly softened.
+      const base = document.createElement('canvas');
+      base.width = w; base.height = h;
+      const bctx = base.getContext('2d');
+      bctx.drawImage(canvas, 0, 0);
+      bctx.globalCompositeOperation = 'source-in';
+      bctx.fillStyle = '#ffffff';
+      bctx.fillRect(0, 0, w, h);
+      const underbase = base.toDataURL('image/png');
+      URL.revokeObjectURL(url);
+      resolve({image: main, underbase, isImage: true});
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
+/* ---------- Upload and the two ways to start ---------- */
 $$('input[name="startMode"]').forEach(radio=>radio.addEventListener('change',()=>{
   $$('.choice-card').forEach(card=>card.classList.toggle('selected',$('input',card).checked));
   $('#uploadRow').style.display=radio.value.startsWith('Upload')?'block':'none';
+  updateAttachHint();
 }));
-let designObjectUrl=null;
-$('#designFile').addEventListener('change',event=>{
+
+$('#designFile').addEventListener('change',async event=>{
   const file=event.target.files[0];
-  const image=$('#overlayImage');
-  if(designObjectUrl){URL.revokeObjectURL(designObjectUrl);designObjectUrl=null;}
-  if(!file){$('#fileName').textContent='No file selected';image.setAttribute('visibility','hidden');return;}
-  if(file.size>8*1024*1024){event.target.value='';$('#fileName').textContent='File is over 8 MB — choose a smaller file';image.setAttribute('visibility','hidden');showToast('Please choose a file under 8 MB');return;}
+  if(!file){
+    uploadedDesign={image:null,underbase:null,name:'',isImage:false};
+    $('#fileName').textContent='No file selected';
+    updateAttachHint();
+    updatePreview();
+    return;
+  }
+  if(file.size>8*1024*1024){
+    event.target.value='';
+    $('#fileName').textContent='File is over 8 MB, choose a smaller file';
+    uploadedDesign={image:null,underbase:null,name:'',isImage:false};
+    updateAttachHint();
+    updatePreview();
+    showToast('Please choose a file under 8 MB');
+    return;
+  }
   $('#fileName').textContent=file.name;
   if(file.type.startsWith('image/')){
-    designObjectUrl=URL.createObjectURL(file);
-    image.setAttribute('href',designObjectUrl);
-    image.setAttribute('visibility','visible');
-    $('#overlayText').setAttribute('visibility','visible');
+    const prepared=await prepareDesign(file);
+    uploadedDesign=prepared
+      ? {...prepared,name:file.name}
+      : {image:null,underbase:null,name:file.name,isImage:false};
   }else{
-    image.removeAttribute('href');
-    image.setAttribute('visibility','hidden');
-    $('#overlayText').setAttribute('visibility','visible');
-    showToast('PDF attached to request; image preview is available for PNG/JPG only');
+    uploadedDesign={image:null,underbase:null,name:file.name,isImage:false};
+    showToast('PDF attached to the request; the preview is available for PNG and JPG only');
   }
-});
-$('#customForm').addEventListener('submit',event=>{
-  event.preventDefault();
-  const file=$('#designFile').files[0];
-  const mode=$('input[name="startMode"]:checked').value;
-  if(mode.startsWith('Upload')&&!file){showToast('Please upload your image or reference first');$('#designFile').focus();return;}
-  const summary=[
-    'KINFORD CUSTOM ORDER REQUEST',
-    'Name: '+$('#customerName').value.trim(),
-    'Phone / WhatsApp: '+$('#customerPhone').value.trim(),
-    'Product: '+$('#customProduct').value,
-    'For: '+$('#customGender').value,
-    'Size: '+$('#customSize').value,
-    'Colour: '+$('#customColor').value,
-    'Fit: '+$('#customFit').value,
-    'Starting point: '+mode,
-    'Reference file: '+(file?file.name:'None'),
-    'Text / name: '+($('#designText').value.trim()||'Not specified'),
-    'Placement: '+$('#placement').value,
-    'Notes: '+($('#designNotes').value.trim()||'None')
-  ].join('\n');
-  const success=$('#formSuccess');
-  success.innerHTML='<strong>Your request is ready.</strong><br>In the live store, this information and your attachment will be sent to the KINFORD team for review. We will confirm the mockup, price and production time with you before any payment. <button type="button" class="copy-request" id="copyRequest">Copy request details ↗</button>';
-  success.classList.add('show');
-  $('#copyRequest').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);showToast('Request details copied');}catch{const blob=new Blob([summary],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='KINFORD-custom-request.txt';a.click();URL.revokeObjectURL(url);showToast('Request details downloaded');}});
-  success.scrollIntoView({behavior:'smooth',block:'nearest'});
+  updateAttachHint();
+  updatePreview();
 });
 
+function updateAttachHint(){
+  const hint=$('#attachHint');
+  if(!hint)return;
+  const file=$('#designFile').files[0];
+  const mode=$('input[name="startMode"]:checked').value;
+  const show=!!file&&mode.startsWith('Upload');
+  hint.hidden=!show;
+  if(show){
+    hint.textContent='WhatsApp links cannot carry files, so attach “'+file.name+'” in the chat after you send.';
+  }
+}
+
+/* ---------- Step indicator ---------- */
+const stepButtons=$$('.custom-steps .step');
+let reachedStep=1;
+let currentStep=1;
+
+function renderSteps(allDone=false){
+  stepButtons.forEach((btn,index)=>{
+    const n=index+1;
+    const done=allDone||n<currentStep;
+    btn.classList.toggle('active',n===currentStep&&!allDone);
+    btn.classList.toggle('done',done);
+    btn.classList.toggle('reached',n>currentStep&&n<=reachedStep);
+    btn.disabled=n>reachedStep;
+    if(n===currentStep&&!allDone){btn.setAttribute('aria-current','step');}else{btn.removeAttribute('aria-current');}
+  });
+}
+
+function goToStep(n,focus=true){
+  const panel=$('#stepPanel'+n);
+  if(!panel)return;
+  currentStep=n;
+  reachedStep=Math.max(reachedStep,n);
+  renderSteps();
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+  if(focus){
+    const field=panel.querySelector('input:not([type=file]):not([type=radio]):not([type=hidden]),select,textarea,.color-swatch');
+    if(field)window.setTimeout(()=>field.focus({preventScroll:true}),260);
+  }
+}
+
+stepButtons.forEach((btn,index)=>{
+  btn.addEventListener('click',()=>{
+    const n=index+1;
+    if(n>reachedStep)return;
+    goToStep(n);
+  });
+});
+
+$('#customForm').addEventListener('focusin',event=>{
+  const panel=event.target.closest('.step-panel');
+  if(!panel)return;
+  const n=Number(panel.dataset.step);
+  if(n===currentStep&&n<=reachedStep)return;
+  currentStep=n;
+  reachedStep=Math.max(reachedStep,n);
+  renderSteps();
+});
+
+/* ---------- Validation and the WhatsApp hand-off ---------- */
+function setFieldError(id,message){
+  const field=$('#'+id);
+  if(!field)return;
+  const row=field.closest('.form-row')||field.closest('label');
+  if(!row)return;
+  let error=row.querySelector('.field-error');
+  if(!error){error=document.createElement('span');error.className='field-error';row.appendChild(error);}
+  error.textContent=message;
+  row.classList.add('has-error');
+  field.setAttribute('aria-invalid','true');
+}
+
+function clearFieldError(id){
+  const field=$('#'+id);
+  if(!field)return;
+  const row=field.closest('.form-row')||field.closest('label');
+  if(!row)return;
+  row.classList.remove('has-error');
+  field.removeAttribute('aria-invalid');
+}
+
+function validateRequest(){
+  ['customerName','customerPhone','designFile'].forEach(clearFieldError);
+  const mode=$('input[name="startMode"]:checked').value;
+  const file=$('#designFile').files[0];
+  const name=$('#customerName').value.trim();
+  const phone=$('#customerPhone').value.trim();
+  const digits=phone.replace(/[^0-9]/g,'');
+  let firstInvalid=null;
+
+  if(name.length<2){
+    setFieldError('customerName','Please add your name so we know who the request is for.');
+    firstInvalid=firstInvalid||$('#customerName');
+  }
+  if(digits.length<8||digits.length>15){
+    setFieldError('customerPhone','Add a phone or WhatsApp number we can reply to.');
+    firstInvalid=firstInvalid||$('#customerPhone');
+  }
+  if(mode.startsWith('Upload')&&!file){
+    setFieldError('designFile','Add your reference image, or choose “Build my design”.');
+    firstInvalid=firstInvalid||$('#designFile');
+  }
+  if(firstInvalid){
+    const panel=firstInvalid.closest('.step-panel');
+    if(panel){currentStep=Number(panel.dataset.step);reachedStep=Math.max(reachedStep,currentStep);renderSteps();}
+    firstInvalid.focus({preventScroll:false});
+    firstInvalid.scrollIntoView({behavior:'smooth',block:'center'});
+    return null;
+  }
+  return {
+    name, phone,
+    product:$('#customProduct').value,
+    gender:$('#customGender').value,
+    size:$('#customSize').value,
+    colour:$('#customColor').value,
+    fit:$('#customFit').value,
+    mode, file,
+    text:$('#designText').value.trim(),
+    placement:$('#placement').value,
+    notes:$('#designNotes').value.trim()
+  };
+}
+
+function buildRequestMessage(r){
+  const fileNote=r.file
+    ? 'Reference file: '+r.file.name+'\nPlease attach my reference image ('+r.file.name+') to this chat. A WhatsApp link cannot carry files.'
+    : 'Reference file: none';
+  return [
+    'KINFORD CUSTOM ORDER REQUEST',
+    '',
+    'Product: '+r.product,
+    'For: '+r.gender,
+    'Size: '+r.size,
+    'Colour: '+r.colour,
+    'Fit: '+r.fit,
+    'Starting point: '+r.mode,
+    'Text / name on the piece: '+(r.text||'Not specified'),
+    'Placement: '+r.placement,
+    fileNote,
+    'Notes: '+(r.notes||'None'),
+    '',
+    'Name: '+r.name,
+    'Phone / WhatsApp: '+r.phone
+  ].join('\n');
+}
+
+function whatsappLink(message){
+  return 'https://wa.me/'+SHOP_WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    return true;
+  }catch(error){
+    const area=document.createElement('textarea');
+    area.value=text;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.top='-1000px';
+    document.body.appendChild(area);
+    area.select();
+    let ok=false;
+    try{ok=document.execCommand('copy');}catch(copyError){ok=false;}
+    document.body.removeChild(area);
+    return ok;
+  }
+}
+
+$('#customForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const request=validateRequest();
+  if(!request)return;
+  const message=buildRequestMessage(request);
+  const link=whatsappLink(message);
+  const opened=window.open(link,'_blank','noopener');
+  if(!opened)showToast('Allow pop-ups, or open WhatsApp with the button below');
+
+  const fileLine=request.file
+    ? 'Attach <b>'+request.file.name.replace(/[<>&]/g,'')+'</b> in the WhatsApp chat. A link cannot carry the file, so nothing is sent until you add it there.'
+    : 'Your details are filled in. Nothing has been sent yet, send the message in WhatsApp to reach us.';
+  const success=$('#formSuccess');
+  success.innerHTML='<strong>Your request is ready in WhatsApp.</strong><br>'+fileLine+
+    '<div class="success-actions"><a class="button button-dark" href="'+link+'" target="_blank" rel="noopener">Open WhatsApp <span>↗</span></a>'+
+    '<button type="button" class="button ghost-button" id="copyRequest">Copy details <span>↗</span></button></div>'+
+    '<div class="success-fallback">WhatsApp did not open? Copy the details and send them to '+SHOP_WHATSAPP_DISPLAY+'.</div>';
+  success.classList.add('show');
+  $('#copyRequest').addEventListener('click',async()=>{
+    const copied=await copyText(message);
+    showToast(copied?'Request details copied':'Copy is blocked in this browser, select the text to copy it');
+  });
+  currentStep=3;
+  reachedStep=3;
+  renderSteps(true);
+  success.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
 
 // Recolour the actual product photograph while preserving fabric texture and light artwork.
 function renderReferenceColour(colour){
@@ -247,55 +715,6 @@ function renderReferenceColour(colour){
   canvas.setAttribute('aria-label','KINFORD T-shirt preview in '+colour);
 }
 
-// KINFORD garment mockup: SVG artwork stays anchored to the garment itself.
-function updatePreview(){
-  const product=$('#customProduct').value;
-  const colour=$('#customColor').value;
-  const isHoodie=product==='Hoodie';
-  const shape=$('#garmentShape');
-  const hood=$('#hoodShape');
-  const pocket=$('#pocketShape');
-  const seam=$('#hoodSeam');
-  const overlayText=$('#overlayText');
-  const image=$('#overlayImage');
-  const palette={'Black':'#242321','Off-white':'#e9e4da','Stone':'#b9ad9d','Grey':'#85898a','Navy':'#263447'};
-  const fabric=palette[colour]||palette.Black;
-  renderReferenceColour(colour);
-  shape.setAttribute('fill',fabric);
-  hood.setAttribute('fill',fabric);
-  $('#fabricOverlay').setAttribute('fill','url(#fabricShade)');
-  hood.style.display=isHoodie?'block':'none';
-  pocket.style.display=isHoodie?'block':'none';
-  seam.style.display=isHoodie?'block':'none';
-  const fit=$('#customFit').value;
-  shape.setAttribute('d',fit==='Oversized'
-    ? 'M150 108 Q184 82 220 82 L280 82 Q316 82 350 108 L425 153 L472 246 L399 286 L365 254 L365 445 Q250 466 135 445 L135 254 L101 286 L28 246 L75 153 Z'
-    : 'M166 112 Q190 91 220 91 Q250 132 280 91 Q310 91 334 112 L414 157 L458 235 L397 273 L352 238 L352 442 Q250 462 148 442 L148 238 L103 273 L42 235 L86 157 Z');
-  const detail=$('#garmentDetails');
-  detail.setAttribute('stroke',colour==='Black'||colour==='Navy'?'#ffffff':'#4d4942');
-  detail.setAttribute('stroke-opacity',colour==='Black'||colour==='Navy'?'.22':'.18');
-  const placement=$('#placement').value;
-  const positions={
-    'Front centre':{x:250,y:255,w:145,h:78,tx:250,ty:255},
-    'Left chest':{x:270,y:190,w:74,h:48,tx:307,ty:214},
-    'Back centre':{x:250,y:250,w:150,h:90,tx:250,ty:250},
-    'Sleeve':{x:375,y:218,w:65,h:42,tx:407,ty:239}
-  };
-  const p=positions[placement]||positions['Front centre'];
-  image.setAttribute('x',p.x-p.w/2);image.setAttribute('y',p.y-p.h/2);
-  image.setAttribute('width',p.w);image.setAttribute('height',p.h);
-  overlayText.setAttribute('x',p.tx);overlayText.setAttribute('y',p.ty);
-  overlayText.textContent=$('#designText').value.trim()||'YOUR DESIGN';
-  overlayText.setAttribute('fill','#26231f');
-  overlayText.setAttribute('font-family','DM Sans, Arial, sans-serif');
-  overlayText.setAttribute('font-size',placement==='Sleeve'?'13':'17');
-  overlayText.setAttribute('font-weight','700');
-  overlayText.setAttribute('letter-spacing','1.2');
-  const isBack=placement==='Back centre';
-  $('#previewStage').classList.toggle('back-view',isBack);
-  $('#previewStage').setAttribute('aria-label',isBack?'Back view concept preview':'Front view concept preview');
-  overlayText.setAttribute('visibility','visible');
-}
 $$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener('click',()=>{
   const value=button.dataset.color;
   $('#customColor').value=value;
@@ -306,14 +725,19 @@ $$('#customColorSwatches .color-swatch').forEach(button=>button.addEventListener
   });
   updatePreview();
 }));
-['customProduct','customColor','customFit','designText','placement'].forEach(id=>{
+['customProduct','customColor','customFit','designText','placement','customGender','customSize'].forEach(id=>{
   const field=$('#'+id);
+  if(!field)return;
   field.addEventListener('input',updatePreview);
   field.addEventListener('change',updatePreview);
 });
+
 const referenceSource=$('#customReferenceSource');
 referenceSource.addEventListener('load',()=>renderReferenceColour($('#customColor').value));
 if(referenceSource.complete&&referenceSource.naturalWidth)renderReferenceColour($('#customColor').value);
+
+renderSteps();
+updateAttachHint();
 updatePreview();
 
 // Newsletter preview only; no mailing-list service is attached.
