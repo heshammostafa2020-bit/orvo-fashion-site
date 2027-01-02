@@ -99,7 +99,7 @@
               <label>WHO IS IT FOR?<select id="customGender" required><option>Men</option><option>Women</option></select></label>
             </div>
             <div class="form-row three-col">
-              <label>SIZE<select id="customSize" required><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label>
+              <div class="size-field"><label>SIZE<select id="customSize" required><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label><button type="button" class="size-guide-link" data-size-guide>Size guide</button></div>
               <div class="color-picker-field"><span class="field-title">CHOOSE A COLOUR</span><div class="color-swatches" id="customColorSwatches" role="group" aria-label="Choose garment colour">
                 <button type="button" class="color-swatch active" data-color="Black" aria-label="Black" aria-pressed="true"><span style="--swatch:#242321"></span><small>Black</small></button>
                 <button type="button" class="color-swatch" data-color="Off-white" aria-label="Off-white" aria-pressed="false"><span style="--swatch:#e9e4da"></span><small>Off-white</small></button>
@@ -284,6 +284,28 @@
 
     <section class="philosophy-section" id="story"><div class="philosophy-inner"><p class="eyebrow">THE KINFORD PHILOSOPHY</p><h2>There is no single<br>way to <em>be you.</em></h2><p>We believe great style starts with a strong sense of self. KINFORD creates considered everyday pieces, then gives you the freedom to make them personal.</p><a class="button button-outline" href="#custom">Make it yours <span>↗</span></a></div><div class="philosophy-side">O / 26</div></section>
 
+
+    <section class="shipping-section" id="shipping-returns">
+      <div class="shipping-head">
+        <p class="eyebrow">SHIPPING &amp; RETURNS</p>
+        <h2>Confirmed in the <em>chat.</em></h2>
+        <p class="section-aside">Every order is placed and confirmed on WhatsApp.</p>
+      </div>
+      <div class="shipping-grid">
+        <div class="shipping-block">
+          <span class="shipping-label">SHIPPING</span>
+          <p>Orders are placed and confirmed on WhatsApp. Shipping is calculated and confirmed with you there before anything is paid.</p>
+        </div>
+        <div class="shipping-block">
+          <span class="shipping-label">RETURNS</span>
+          <p>If the size is not right, message the shop on WhatsApp to arrange a swap.</p>
+        </div>
+        <div class="shipping-cta">
+          <a class="button button-dark" data-whatsapp-link data-whatsapp-message="Hello KINFORD, I would like to ask about shipping or a size swap." href="#" target="_blank" rel="noopener">Message the shop on WhatsApp <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
     <section class="newsletter-section"><div><p class="eyebrow">THE KINFORD LETTER</p><h2>A little something<br><em>worth opening.</em></h2></div><form id="newsletterForm" novalidate>
       <label for="newsletterEmail">GET FIRST ACCESS TO NEW DROPS</label>
       <div class="newsletter-input"><input type="email" id="newsletterEmail" placeholder="Your email address" required autocomplete="email"><button aria-label="Subscribe" type="submit">↗</button></div>
@@ -304,10 +326,64 @@
       <div class="footer-links">
         <a href="#shop">Shop</a>
         <a href="#custom">Custom orders</a>
+        <a href="#shipping-returns">Shipping &amp; returns</a>
         <a class="footer-whatsapp" href="https://wa.me/201090782822?text=Hello%20KINFORD%2C%20I%20would%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener">WhatsApp +20 109 078 2822</a>
       </div>
     </div>
   </footer>
+
+
+  <div class="size-guide-backdrop" id="sizeGuideBackdrop" aria-hidden="true">
+    <section class="size-guide-modal" role="dialog" aria-modal="true" aria-labelledby="sizeGuideTitle">
+      <button class="size-guide-close" id="sizeGuideClose" aria-label="Close size guide">×</button>
+      <p class="eyebrow">KINFORD FIT</p>
+      <h2 id="sizeGuideTitle">Size guide</h2>
+      <p class="size-guide-intro">Unisex sizing in centimetres. Measurements are of the garment, not the body.</p>
+      <div class="size-tables">
+        <div class="size-table-block">
+          <h3>T-shirts</h3>
+          <table class="size-table">
+            <thead><tr><th>Size</th><th>Chest width (cm)</th><th>Body length (cm)</th></tr></thead>
+            <tbody>
+              <tr><td>S</td><td>46</td><td>71</td></tr>
+              <tr><td>M</td><td>51</td><td>74</td></tr>
+              <tr><td>L</td><td>56</td><td>76</td></tr>
+              <tr><td>XL</td><td>61</td><td>79</td></tr>
+              <tr><td>XXL</td><td>66</td><td>81</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="size-table-block">
+          <h3>Hoodies</h3>
+          <table class="size-table">
+            <thead><tr><th>Size</th><th>Chest width (cm)</th><th>Body length (cm)</th></tr></thead>
+            <tbody>
+              <tr><td>S</td><td>51</td><td>68</td></tr>
+              <tr><td>M</td><td>56</td><td>71</td></tr>
+              <tr><td>L</td><td>61</td><td>73</td></tr>
+              <tr><td>XL</td><td>66</td><td>76</td></tr>
+              <tr><td>XXL</td><td>71</td><td>78</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="size-guide-notes">
+        <p><strong>Chest:</strong> measure across the chest at the widest point under the arms, with the garment laid flat.</p>
+        <p><strong>Length:</strong> measure from the highest shoulder point straight down to the hem.</p>
+      </div>
+      <div class="fabric-care" id="fabric-care">
+        <p class="eyebrow">FABRIC &amp; CARE</p>
+        <h3>Fabric &amp; care</h3>
+        <ul>
+          <li>100% cotton, pre-shrunk</li>
+          <li>Print on the front</li>
+          <li>Wash cold, inside out</li>
+          <li>Do not iron directly on the print</li>
+          <li>Do not tumble dry</li>
+        </ul>
+      </div>
+    </section>
+  </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="bag-drawer" id="bagDrawer" aria-label="Shopping bag" aria-hidden="true">

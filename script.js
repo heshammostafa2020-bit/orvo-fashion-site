@@ -35,7 +35,7 @@ products.forEach(product=>{
   card.innerHTML=`
     <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"><span class="product-tag">KINFORD ORIGINALS</span><button class="quick-add" data-add="${product.id}">Add to bag <b>+</b></button></div>
     <div class="product-meta"><div><h3>${product.name}</h3><p>${product.details}</p></div><strong>${money(product.price)}</strong></div>
-    <div class="product-style">${product.gender==='men'?'MEN':'WOMEN'} · ${product.type==='hoodie'?'HOODIE':'T-SHIRT'}</div>
+    <div class="product-style"><span>${product.gender==='men'?'MEN':'WOMEN'} · ${product.type==='hoodie'?'HOODIE':'T-SHIRT'}</span><button type="button" class="size-guide-link" data-size-guide>Size guide</button></div>
   `;
   document.getElementById(product.target).appendChild(card);
 });
@@ -93,13 +93,25 @@ productUI.innerHTML=`
       <button class="orvo-modal-close" id="productModalClose" aria-label="Close">×</button>
       <div class="orvo-modal-photo"><img id="modalProductImage" alt=""></div>
       <div class="orvo-modal-info"><p class="eyebrow">KINFORD ORIGINALS</p><h2 id="modalProductName"></h2><strong id="modalProductPrice"></strong><p id="modalProductDetails"></p>
-        <label>SIZE<select id="modalProductSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+        <div class="modal-size-field"><label>SIZE<select id="modalProductSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><button type="button" class="size-guide-link" data-size-guide>Size guide</button></div>
         <label>COLOUR<select id="modalProductColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label>
         <button class="button button-dark" id="modalAddToBag">Add to bag <span>+</span></button>
+        <div class="modal-info-links"><a href="#shipping-returns" id="modalShippingLink">Shipping &amp; returns</a></div>
       </div>
     </section>
   </div>
-  <div class="orvo-lightbox" id="productLightbox" aria-hidden="true"><button id="lightboxClose" aria-label="Close image">×</button><img id="lightboxImage" alt="Product enlarged"></div>`;
+  <div class="orvo-lightbox" id="productLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Product photo viewer">
+    <button id="lightboxClose" aria-label="Close image">×</button>
+    <div class="viewer-stage" id="viewerStage"><img id="lightboxImage" alt="Product enlarged" draggable="false"></div>
+    <button class="viewer-nav viewer-prev" id="viewerPrev" aria-label="Previous photo">‹</button>
+    <button class="viewer-nav viewer-next" id="viewerNext" aria-label="Next photo">›</button>
+    <div class="viewer-controls" id="viewerControls">
+      <button type="button" id="viewerZoomOut" aria-label="Zoom out">−</button>
+      <button type="button" id="viewerReset" aria-label="Reset zoom">Reset</button>
+      <button type="button" id="viewerZoomIn" aria-label="Zoom in">+</button>
+      <span class="viewer-count" id="viewerCount"></span>
+    </div>
+  </div>`;
 document.body.appendChild(productUI);
 let activeProduct=null;
 function openProductDetails(product){
@@ -122,9 +134,7 @@ $$('.product-card').forEach(card=>{
   const product=products.find(item=>item.id===card.dataset.id);
   const image=card.querySelector('.product-image img');
   image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Enlarge '+product.name);
-  image.addEventListener('click',()=>{
-    $('#lightboxImage').src=product.image;$('#productLightbox').classList.add('open');$('#productLightbox').setAttribute('aria-hidden','false');
-  });
+  image.addEventListener('click',()=>openLightbox(product,0));
   image.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();image.click();}});
   const meta=card.querySelector('.product-meta');
   meta.tabIndex=0;meta.setAttribute('role','button');meta.setAttribute('aria-label','View details for '+product.name);
@@ -134,9 +144,166 @@ $$('.product-card').forEach(card=>{
 $('#productModalClose').addEventListener('click',closeProductDetails);
 $('#productModalBackdrop').addEventListener('click',event=>{if(event.target.id==='productModalBackdrop')closeProductDetails();});
 $('#modalAddToBag').addEventListener('click',()=>{if(activeProduct){addProductToBag(activeProduct,$('#modalProductSize').value,$('#modalProductColor').value);closeProductDetails();openBag();}});
-$('#lightboxClose').addEventListener('click',()=>{$('#productLightbox').classList.remove('open');$('#productLightbox').setAttribute('aria-hidden','true');});
-$('#productLightbox').addEventListener('click',event=>{if(event.target.id==='productLightbox')$('#lightboxClose').click();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#lightboxClose').click();closeProductDetails();}});
+$('#modalProductImage').addEventListener('click',()=>{if(activeProduct)openLightbox(activeProduct,0);});
+
+// Full-screen photo viewer: pinch/drag zoom, pan, wheel zoom, prev/next.
+let viewerProduct=null,viewerImages=[],viewerIndex=0;
+let viewerScale=1,viewerX=0,viewerY=0,pinchStart=null,viewerClosing=false;
+const viewerPointers=new Map();
+function viewerClampPan(){
+  const stage=$('#viewerStage');
+  const maxX=stage.clientWidth*(viewerScale-1)/2;
+  const maxY=stage.clientHeight*(viewerScale-1)/2;
+  viewerX=Math.max(-maxX,Math.min(maxX,viewerX));
+  viewerY=Math.max(-maxY,Math.min(maxY,viewerY));
+}
+function viewerApply(){
+  viewerClampPan();
+  const img=$('#lightboxImage');
+  img.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
+  img.style.opacity=viewerScale<1?String(Math.max(.2,viewerScale)):'';
+  $('#viewerReset').textContent=viewerScale>1?Math.round(viewerScale*100)+'%':'Reset';
+}
+function viewerReset(){viewerScale=1;viewerX=0;viewerY=0;viewerApply();}
+function viewerSetScale(next,cx,cy,allowBelow){
+  const stage=$('#viewerStage');
+  const rect=stage.getBoundingClientRect();
+  const px=cx==null?rect.width/2:cx-rect.left-rect.width/2;
+  const py=cy==null?rect.height/2:cy-rect.top-rect.height/2;
+  const min=allowBelow?0.45:1;
+  const clamped=Math.max(min,Math.min(5,next));
+  const ratio=clamped/viewerScale;
+  viewerX=px-(px-viewerX)*ratio;
+  viewerY=py-(py-viewerY)*ratio;
+  viewerScale=clamped;
+  if(viewerScale===1){viewerX=0;viewerY=0;}
+  viewerApply();
+}
+function viewerDismiss(){
+  if(viewerClosing||!$('#productLightbox').classList.contains('open'))return;
+  viewerClosing=true;
+  const box=$('#productLightbox'),img=$('#lightboxImage');
+  box.classList.add('closing');
+  img.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+(Math.min(viewerScale,1)*0.82)+')';
+  img.style.opacity='0';
+  setTimeout(()=>{
+    box.classList.remove('closing');
+    img.style.opacity='';
+    viewerClosing=false;
+    closeLightbox();
+  },210);
+}
+function viewerShow(index){
+  if(!viewerImages.length)return;
+  viewerIndex=(index+viewerImages.length)%viewerImages.length;
+  const img=$('#lightboxImage');
+  img.src=viewerImages[viewerIndex];
+  img.alt=(viewerProduct?viewerProduct.name:'Product')+' photo '+(viewerIndex+1);
+  const multi=viewerImages.length>1;
+  $('#viewerCount').textContent=multi?(viewerIndex+1)+' / '+viewerImages.length:'';
+  $('#viewerPrev').hidden=!multi;
+  $('#viewerNext').hidden=!multi;
+  viewerReset();
+}
+function openLightbox(product,startIndex){
+  viewerProduct=product;
+  viewerImages=(product.images&&product.images.length?product.images:[product.image]);
+  $('#productLightbox').classList.add('open');
+  $('#productLightbox').setAttribute('aria-hidden','false');
+  document.body.classList.add('viewer-open');
+  viewerShow(startIndex||0);
+}
+function closeLightbox(){
+  $('#productLightbox').classList.remove('open');
+  $('#productLightbox').classList.remove('closing');
+  $('#productLightbox').setAttribute('aria-hidden','true');
+  document.body.classList.remove('viewer-open');
+  viewerPointers.clear();pinchStart=null;viewerClosing=false;
+  viewerReset();
+}
+$('#lightboxClose').addEventListener('click',closeLightbox);
+$('#productLightbox').addEventListener('click',event=>{if(event.target.id==='productLightbox')closeLightbox();});
+$('#viewerZoomIn').addEventListener('click',()=>viewerSetScale(viewerScale*1.4));
+$('#viewerZoomOut').addEventListener('click',()=>{
+  if(viewerScale<=1.01){viewerDismiss();return;}
+  viewerSetScale(viewerScale/1.4);
+});
+$('#viewerReset').addEventListener('click',viewerReset);
+$('#viewerPrev').addEventListener('click',()=>viewerShow(viewerIndex-1));
+$('#viewerNext').addEventListener('click',()=>viewerShow(viewerIndex+1));
+const viewerStage=$('#viewerStage');
+viewerStage.addEventListener('pointerdown',event=>{
+  if(!$('#productLightbox').classList.contains('open'))return;
+  viewerStage.setPointerCapture(event.pointerId);
+  viewerPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(viewerPointers.size===2){
+    const pts=[...viewerPointers.values()];
+    pinchStart={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale:viewerScale};
+  }
+  event.preventDefault();
+});
+viewerStage.addEventListener('pointermove',event=>{
+  if(!viewerPointers.has(event.pointerId))return;
+  const prev=viewerPointers.get(event.pointerId);
+  viewerPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(viewerPointers.size===2&&pinchStart){
+    const pts=[...viewerPointers.values()];
+    const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(pinchStart.dist>0){
+      const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+      viewerSetScale(pinchStart.scale*(dist/pinchStart.dist),mid.x,mid.y,true);
+    }
+  }else if(viewerPointers.size===1&&viewerScale>1){
+    viewerX+=event.clientX-prev.x;
+    viewerY+=event.clientY-prev.y;
+    viewerApply();
+  }
+  event.preventDefault();
+});
+function viewerPointerEnd(event){
+  viewerPointers.delete(event.pointerId);
+  if(viewerPointers.size<2)pinchStart=null;
+  if(viewerPointers.size===0&&!viewerClosing&&$('#productLightbox').classList.contains('open')){
+    if(viewerScale<0.85){viewerDismiss();return;}
+    if(viewerScale<1){viewerScale=1;viewerX=0;viewerY=0;viewerApply();}
+  }
+}
+viewerStage.addEventListener('pointerup',viewerPointerEnd);
+viewerStage.addEventListener('pointercancel',viewerPointerEnd);
+viewerStage.addEventListener('wheel',event=>{
+  if(!$('#productLightbox').classList.contains('open'))return;
+  event.preventDefault();
+  if(event.deltaY>0&&viewerScale<=1.01){viewerDismiss();return;}
+  viewerSetScale(viewerScale*(event.deltaY<0?1.15:0.87),event.clientX,event.clientY);
+},{passive:false});
+viewerStage.addEventListener('dblclick',event=>{
+  if(viewerScale>1)viewerReset();
+  else viewerSetScale(2.5,event.clientX,event.clientY);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){$('#lightboxClose').click();closeProductDetails();closeSizeGuide();}
+  if($('#productLightbox').classList.contains('open')){
+    if(event.key==='ArrowLeft')viewerShow(viewerIndex-1);
+    if(event.key==='ArrowRight')viewerShow(viewerIndex+1);
+  }
+});
+
+// Size guide panel, fabric & care and the shipping/returns section.
+function openSizeGuide(){
+  $('#sizeGuideBackdrop').classList.add('open');
+  $('#sizeGuideBackdrop').setAttribute('aria-hidden','false');
+  $('#sizeGuideClose').focus();
+}
+function closeSizeGuide(){
+  $('#sizeGuideBackdrop').classList.remove('open');
+  $('#sizeGuideBackdrop').setAttribute('aria-hidden','true');
+}
+document.addEventListener('click',event=>{
+  if(event.target.closest('[data-size-guide]')){openSizeGuide();return;}
+});
+$('#sizeGuideClose').addEventListener('click',closeSizeGuide);
+$('#sizeGuideBackdrop').addEventListener('click',event=>{if(event.target.id==='sizeGuideBackdrop')closeSizeGuide();});
+$('#modalShippingLink').addEventListener('click',()=>{closeProductDetails();});
 
 // Bag drawer, quantities and the WhatsApp order path.
 function openBag(){ $('#bagDrawer').classList.add('open');$('#drawerBackdrop').classList.add('open');$('#bagDrawer').setAttribute('aria-hidden','false'); }
@@ -722,6 +889,11 @@ function buildRequestMessage(r){
 function whatsappLink(message){
   return 'https://wa.me/'+SHOP_WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
 }
+
+// Any new panel link marked data-whatsapp-link uses the shared number constant.
+$$('[data-whatsapp-link]').forEach(link=>{
+  link.href=whatsappLink(link.dataset.whatsappMessage||'Hello KINFORD, I would like to ask about an order.');
+});
 
 async function copyText(text){
   try{
