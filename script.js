@@ -26,6 +26,36 @@ const products = [
   {id:'WT05',name:'The Happiness Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (15).jpeg',target:'womenTshirtsGrid'},
   {id:'WT06',name:'The Bloom Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (16).jpeg',target:'womenTshirtsGrid'}
 ];
+// Product detail copy. Grounded in each product's name/print, category and the site's fabric & care block.
+const productDescriptions={
+  MH01:"A men's hoodie with The Form print on the front, in the 100% cotton, pre-shrunk fabric described in our fabric & care notes.",
+  MH02:"A men's hoodie with The Afterhours print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MH03:"A men's hoodie with The Vateversa print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MH04:"A men's hoodie with The CRTH print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MH05:"A men's hoodie with The California print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MH06:"A men's hoodie with The Sketch print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MT01:"A men's T-shirt with The Outline print on the front, in the 100% cotton, pre-shrunk fabric described in our fabric & care notes.",
+  MT02:"A men's T-shirt with The Courageous print on the front, in our 100% cotton, pre-shrunk fabric.",
+  MT03:"A men's T-shirt with The Enthusiasm print on the front, in our 100% cotton, pre-shrunk fabric.",
+  WT01:"A women's T-shirt with The Essential print on the front, in the 100% cotton, pre-shrunk fabric described in our fabric & care notes.",
+  WT02:"A women's T-shirt with The Muse print on the front, in our 100% cotton, pre-shrunk fabric.",
+  WT03:"A women's T-shirt with The Blessed print on the front, in our 100% cotton, pre-shrunk fabric.",
+  WT04:"A women's T-shirt with The Wing print on the front, in our 100% cotton, pre-shrunk fabric.",
+  WT05:"A women's T-shirt with The Happiness print on the front, in our 100% cotton, pre-shrunk fabric.",
+  WT06:"A women's T-shirt with The Bloom print on the front, in our 100% cotton, pre-shrunk fabric."
+};
+const MODAL_COLOURS=[
+  {name:'Black',hex:'#242321'},
+  {name:'Off-white',hex:'#e9e4da'},
+  {name:'Stone',hex:'#b9ad9d'},
+  {name:'Grey',hex:'#85898a'},
+  {name:'Navy',hex:'#263447'}
+];
+const MODAL_SIZES=['S','M','L','XL','XXL'];
+let activeGalleryIndex=0;
+function detailPrice(amount){
+  return amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' EGP';
+}
 products.forEach(product=>{
   const card=document.createElement('article');
   card.className='product-card';
@@ -91,12 +121,26 @@ productUI.innerHTML=`
   <div class="orvo-modal-backdrop" id="productModalBackdrop" aria-hidden="true">
     <section class="orvo-product-modal" role="dialog" aria-modal="true" aria-label="Product details">
       <button class="orvo-modal-close" id="productModalClose" aria-label="Close">×</button>
-      <div class="orvo-modal-photo"><img id="modalProductImage" alt=""></div>
-      <div class="orvo-modal-info"><p class="eyebrow">KINFORD ORIGINALS</p><h2 id="modalProductName"></h2><strong id="modalProductPrice"></strong><p id="modalProductDetails"></p>
-        <div class="modal-size-field"><label>SIZE<select id="modalProductSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><button type="button" class="size-guide-link" data-size-guide>Size guide</button></div>
-        <label>COLOUR<select id="modalProductColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label>
-        <button class="button button-dark" id="modalAddToBag">Add to bag <span>+</span></button>
-        <div class="modal-info-links"><a href="#shipping-returns" id="modalShippingLink">Shipping &amp; returns</a></div>
+      <div class="pdp-media">
+        <button class="pdp-main" id="modalMainButton" type="button" aria-label="Open photo viewer"><img id="modalProductImage" alt=""></button>
+        <div class="pdp-thumbs" id="modalProductThumbs" aria-label="Product photos"></div>
+      </div>
+      <div class="pdp-info">
+        <h2 class="pdp-name" id="modalProductName"></h2>
+        <strong class="pdp-price" id="modalProductPrice"></strong>
+        <div class="pdp-row-label pdp-row-colour"><span>COLOUR:</span><span class="pdp-color-name" id="modalProductColorName">BLACK</span></div>
+        <div class="pdp-colours" id="modalProductColours" role="group" aria-label="Choose colour"></div>
+        <input type="hidden" id="modalProductColor" value="Black">
+        <div class="pdp-row-label"><span>SIZE</span><button type="button" class="size-guide-link" data-size-guide>Size guide</button></div>
+        <div class="pdp-sizes" id="modalProductSizes" role="group" aria-label="Choose size"></div>
+        <input type="hidden" id="modalProductSize" value="M">
+        <p class="pdp-accent" id="modalProductAccent"></p>
+        <button class="button button-dark pdp-add" id="modalAddToBag">Add to bag <span>+</span></button>
+        <div class="pdp-links"><a href="#shipping-returns" id="modalShippingLink">Shipping &amp; returns</a></div>
+        <div class="pdp-desc" id="modalDescriptionBlock">
+          <div class="pdp-desc-head"><span class="pdp-desc-title">DESCRIPTION</span><button type="button" class="pdp-desc-toggle" id="modalDescToggle" aria-expanded="true" aria-controls="modalDescription">−</button></div>
+          <p class="pdp-desc-body" id="modalDescription"></p>
+        </div>
       </div>
     </section>
   </div>
@@ -114,15 +158,73 @@ productUI.innerHTML=`
   </div>`;
 document.body.appendChild(productUI);
 let activeProduct=null;
+function renderModalSizes(){
+  $('#modalProductSizes').innerHTML=MODAL_SIZES.map(size=>'<button type="button" class="pdp-size" data-size="'+size+'" aria-pressed="'+(size==='M')+'">'+size+'</button>').join('');
+  $$('#modalProductSizes .pdp-size').forEach(button=>button.addEventListener('click',()=>{
+    $('#modalProductSize').value=button.dataset.size;
+    $$('#modalProductSizes .pdp-size').forEach(item=>{
+      const selected=item===button;
+      item.classList.toggle('active',selected);
+      item.setAttribute('aria-pressed',String(selected));
+    });
+  }));
+  $('#modalProductSizes [data-size="M"]').classList.add('active');
+  $('#modalProductSize').value='M';
+}
+function selectModalColour(name){
+  $('#modalProductColor').value=name;
+  $('#modalProductColorName').textContent=name.toUpperCase();
+  $$('#modalProductColours .pdp-colour').forEach(button=>{
+    const selected=button.dataset.colour===name;
+    button.classList.toggle('active',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  });
+}
+function renderModalColours(defaultColor){
+  $('#modalProductColours').innerHTML=MODAL_COLOURS.map(colour=>'<button type="button" class="pdp-colour" data-colour="'+colour.name+'" aria-label="'+colour.name+'" aria-pressed="false"><span class="pdp-colour-dot" style="--swatch:'+colour.hex+'"></span><small>'+colour.name+'</small></button>').join('');
+  $$('#modalProductColours .pdp-colour').forEach(button=>button.addEventListener('click',()=>selectModalColour(button.dataset.colour)));
+  selectModalColour(defaultColor);
+}
+function modalGallery(product){
+  return product.images&&product.images.length?product.images:[product.image];
+}
+function selectGalleryImage(index){
+  if(!activeProduct)return;
+  const images=modalGallery(activeProduct);
+  activeGalleryIndex=(index+images.length)%images.length;
+  $('#modalProductImage').src=images[activeGalleryIndex];
+  $('#modalProductImage').alt=activeProduct.name+' photo '+(activeGalleryIndex+1);
+  $$('#modalProductThumbs .pdp-thumb').forEach((thumb,i)=>{
+    const selected=i===activeGalleryIndex;
+    thumb.classList.toggle('active',selected);
+    thumb.setAttribute('aria-current',selected?'true':'false');
+  });
+}
+function renderModalGallery(product){
+  const images=modalGallery(product);
+  $('#modalProductThumbs').innerHTML=images.map((src,i)=>'<button type="button" class="pdp-thumb" data-gallery-index="'+i+'" aria-label="View photo '+(i+1)+'"><img src="'+src+'" alt="" loading="lazy"></button>').join('');
+  $$('#modalProductThumbs .pdp-thumb').forEach(button=>button.addEventListener('click',()=>selectGalleryImage(Number(button.dataset.galleryIndex))));
+  activeGalleryIndex=0;
+  selectGalleryImage(0);
+}
+function setDescriptionOpen(open){
+  const block=$('#modalDescriptionBlock');
+  const toggle=$('#modalDescToggle');
+  block.dataset.open=String(open);
+  toggle.textContent=open?'−':'+';
+  toggle.setAttribute('aria-expanded',String(open));
+}
 function openProductDetails(product){
   activeProduct=product;
-  $('#modalProductImage').src=product.image;
-  $('#modalProductImage').alt=product.name;
   $('#modalProductName').textContent=product.name;
-  $('#modalProductPrice').textContent=money(product.price);
-  $('#modalProductDetails').textContent=product.details;
+  $('#modalProductPrice').textContent=detailPrice(product.price);
+  $('#modalProductAccent').textContent=product.details.toUpperCase();
+  $('#modalDescription').textContent=productDescriptions[product.id]||'';
+  renderModalGallery(product);
+  renderModalSizes();
   const defaultColor=product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Off-white':product.details.includes('Stone')?'Stone':product.details.includes('Midnight')?'Navy':'Black';
-  $('#modalProductColor').value=defaultColor;
+  renderModalColours(defaultColor);
+  setDescriptionOpen(true);
   $('#productModalBackdrop').classList.add('open');
   $('#productModalBackdrop').setAttribute('aria-hidden','false');
 }
@@ -144,7 +246,8 @@ $$('.product-card').forEach(card=>{
 $('#productModalClose').addEventListener('click',closeProductDetails);
 $('#productModalBackdrop').addEventListener('click',event=>{if(event.target.id==='productModalBackdrop')closeProductDetails();});
 $('#modalAddToBag').addEventListener('click',()=>{if(activeProduct){addProductToBag(activeProduct,$('#modalProductSize').value,$('#modalProductColor').value);closeProductDetails();openBag();}});
-$('#modalProductImage').addEventListener('click',()=>{if(activeProduct)openLightbox(activeProduct,0);});
+$('#modalMainButton').addEventListener('click',()=>{if(activeProduct)openLightbox(activeProduct,activeGalleryIndex);});
+$('#modalDescToggle').addEventListener('click',()=>{setDescriptionOpen($('#modalDescriptionBlock').dataset.open!=='true');});
 
 // Full-screen photo viewer: pinch/drag zoom, pan, wheel zoom, prev/next.
 let viewerProduct=null,viewerImages=[],viewerIndex=0;
