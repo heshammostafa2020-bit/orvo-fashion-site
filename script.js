@@ -235,8 +235,8 @@ function closeProductDetails(){
 $$('.product-card').forEach(card=>{
   const product=products.find(item=>item.id===card.dataset.id);
   const image=card.querySelector('.product-image img');
-  image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Enlarge '+product.name);
-  image.addEventListener('click',()=>openLightbox(product,0));
+  image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','View details for '+product.name);
+  image.addEventListener('click',()=>openProductDetails(product));
   image.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();image.click();}});
   const meta=card.querySelector('.product-meta');
   meta.tabIndex=0;meta.setAttribute('role','button');meta.setAttribute('aria-label','View details for '+product.name);
