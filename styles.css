@@ -358,3 +358,71 @@
   .custom-steps{gap:13px}
   .step{font-size:7px}
 }
+
+/* ============================================================
+   KINFORD SHOP — bag, order hand-off, newsletter, footer
+   Shared components, matched to the existing palette and type.
+   ============================================================ */
+
+/* Announcement bar doubles as a link into the custom studio */
+a.announcement{text-decoration:none;color:var(--paper);transition:background .2s}
+a.announcement:hover{background:#2c2c26}
+a.announcement span{color:#b8aa91}
+
+/* Quick add is always reachable on touch screens */
+@media(hover:none){
+  .quick-add{opacity:1;transform:none}
+}
+
+/* --- Bag drawer --- */
+.bag-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);align-items:start}
+.bag-thumb{width:64px;height:76px;object-fit:contain;background:var(--cream);display:block;padding:3px}
+.bag-line{min-width:0}
+.bag-line h4{font:500 14px/1.25 var(--serif);margin:0 0 5px}
+.bag-variant{font-size:8px;letter-spacing:.05em;color:var(--muted);margin:0 0 10px}
+.qty-control{display:inline-flex;align-items:center;border:1px solid var(--line);background:transparent}
+.qty-btn{width:27px;height:26px;border:0;background:transparent;color:var(--ink);font-size:13px;line-height:1;display:grid;place-items:center;transition:background .15s}
+.qty-btn:hover{background:var(--cream)}
+.qty-btn:focus-visible{outline:1px solid var(--accent);outline-offset:-3px}
+.qty-value{min-width:26px;text-align:center;font-size:10px;letter-spacing:.04em;color:var(--ink)}
+.bag-line-end{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:2px}
+.bag-line-end strong{font-size:10px;font-weight:500;white-space:nowrap}
+.remove-item{border:0;background:none;padding:0;color:var(--muted);font-size:8px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+.remove-item:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.drawer-total{display:flex;justify-content:space-between;align-items:baseline;font-size:11px}
+.drawer-total strong{font-weight:500}
+.order-note{font-size:8px;line-height:1.7;color:var(--muted);margin:9px 0 0}
+.drawer-order{display:flex;width:100%;margin:13px 0 0}
+.drawer-order.is-disabled{opacity:.34;pointer-events:none}
+
+/* --- Newsletter hand-off --- */
+.newsletter-result{margin-top:14px;font-size:10px;line-height:1.85;color:var(--ink)}
+.newsletter-result[hidden]{display:none}
+.newsletter-result strong{font-weight:600}
+.newsletter-result .newsletter-send{display:flex;width:fit-content;margin-top:14px;padding:12px 16px;gap:16px;font-size:8px}
+.newsletter-error{color:#a04a35;font-size:9px;line-height:1.7}
+.newsletter-section .newsletter-result{max-width:410px}
+
+/* --- Footer links --- */
+.footer-bottom .footer-links{display:flex;gap:22px;flex-wrap:wrap}
+.footer-whatsapp{white-space:nowrap}
+
+@media(max-width:900px){
+  .footer-bottom .footer-links{gap:18px}
+}
+@media(max-width:650px){
+  .bag-drawer{padding:20px}
+  .bag-item{grid-template-columns:56px minmax(0,1fr) auto;gap:11px}
+  .bag-thumb{width:56px;height:68px}
+  .bag-line h4{font-size:13px}
+  .bag-line-end{gap:8px}
+  .drawer-order{padding:15px 13px;gap:16px}
+  .newsletter-result .newsletter-send{width:100%;justify-content:space-between}
+  .footer-bottom .footer-links{gap:8px 16px}
+  .footer-whatsapp{white-space:normal}
+}
+
+/* Announcement bar stays readable when the copy wraps on a narrow phone */
+@media(max-width:650px){
+  .announcement{height:auto;min-height:29px;padding:7px 14px;line-height:1.6;text-align:center;flex-wrap:wrap;gap:4px 9px}
+}

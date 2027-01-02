@@ -1,26 +1,30 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+// Shop WhatsApp number in international format, digits only (no +, no spaces, no dashes).
+// This is the single place to change it: it feeds every wa.me link and the number shown in the UI.
+const SHOP_WHATSAPP_NUMBER = '201090782822';
+const SHOP_WHATSAPP_DISPLAY = '+20 109 078 2822';
 const products = [
   {id:'MH01',name:'The Form Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (1).jpeg',target:'menHoodiesGrid'},
   {id:'MH02',name:'The Afterhours Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (2).jpeg',target:'menHoodiesGrid'},
-  {id:'MH03',name:'Men Hoodie 03',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (3).jpeg',target:'menHoodiesGrid'},
-  {id:'MH04',name:'Men Hoodie 04',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (4).jpeg',target:'menHoodiesGrid'},
-  {id:'MH05',name:'Men Hoodie 05',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (5).jpeg',target:'menHoodiesGrid'},
-  {id:'MH06',name:'Men Hoodie 06',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (6).jpeg',target:'menHoodiesGrid'},
-  {id:'MH07',name:'Men Hoodie 07',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg',target:'menHoodiesGrid'},
-  {id:'MH08',name:'Men Hoodie 08',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (8).jpeg',target:'menHoodiesGrid'},
-  {id:'MH09',name:'Men Hoodie 09',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (9).jpeg',target:'menHoodiesGrid'},
-  {id:'MH10',name:'Men Hoodie 10',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (10).jpeg',target:'menHoodiesGrid'},
+  {id:'MH03',name:'The Vateversa Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (3).jpeg',target:'menHoodiesGrid'},
+  {id:'MH04',name:'The CRTH Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (4).jpeg',target:'menHoodiesGrid'},
+  {id:'MH05',name:'The California Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/WhatsApp Image 2026-12-31 at 11.28.04 PM (5).jpeg',target:'menHoodiesGrid'},
+  {id:'MH06',name:'The Sketch Hoodie',price:1450,details:'Men · Hoodie',type:'hoodie',gender:'men',image:'/assets/assets/men-hoodies/sketch-hoodie.jpg',target:'menHoodiesGrid'},
+  // MH07-MH10 removed: their photos are byte-identical to the MT01-MT04 t-shirt photos,
+  // so the men's hoodie grid was showing t-shirts that already exist under T-shirts.
   {id:'MT01',name:'The Outline Tee',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (7).jpeg',target:'menTshirtsGrid'},
-  {id:'MT02',name:'Men T-shirt 02',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (8).jpeg',target:'menTshirtsGrid'},
-  {id:'MT03',name:'Men T-shirt 03',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (9).jpeg',target:'menTshirtsGrid'},
-  {id:'MT04',name:'Men T-shirt 04',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (10).jpeg',target:'menTshirtsGrid'},
+  {id:'MT02',name:'The Courageous Tee',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (8).jpeg',target:'menTshirtsGrid'},
+  {id:'MT03',name:'The Enthusiasm Tee',price:720,details:'Men · T-shirt',type:'tshirt',gender:'men',image:'/assets/men-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (9).jpeg',target:'menTshirtsGrid'},
+  // MT04 goes back here once it has a clean photo: the current photo shows another retailer's
+  // branding (KINGOOS hanger, SHEIN neck label), so it cannot sit on the shop page.
   {id:'WT01',name:'The Essential Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (11).jpeg',target:'womenTshirtsGrid'},
   {id:'WT02',name:'The Muse Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (12).jpeg',target:'womenTshirtsGrid'},
-  {id:'WT03',name:'Women T-shirt 03',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (13).jpeg',target:'womenTshirtsGrid'},
-  {id:'WT04',name:'Women T-shirt 04',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (14).jpeg',target:'womenTshirtsGrid'},
-  {id:'WT05',name:'Women T-shirt 05',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (15).jpeg',target:'womenTshirtsGrid'},
-  {id:'WT06',name:'Women T-shirt 06',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (16).jpeg',target:'womenTshirtsGrid'}
+  {id:'WT03',name:'The Blessed Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (13).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT04',name:'The Wing Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (14).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT05',name:'The Happiness Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (15).jpeg',target:'womenTshirtsGrid'},
+  {id:'WT06',name:'The Bloom Tee',price:720,details:'Women · T-shirt',type:'tshirt',gender:'women',image:'/assets/assets/women-tshirts/WhatsApp Image 2026-12-31 at 11.28.04 PM (16).jpeg',target:'womenTshirtsGrid'}
 ];
 products.forEach(product=>{
   const card=document.createElement('article');
@@ -134,35 +138,125 @@ $('#lightboxClose').addEventListener('click',()=>{$('#productLightbox').classLis
 $('#productLightbox').addEventListener('click',event=>{if(event.target.id==='productLightbox')$('#lightboxClose').click();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#lightboxClose').click();closeProductDetails();}});
 
-// Bag drawer and demo cart.
+// Bag drawer, quantities and the WhatsApp order path.
 function openBag(){ $('#bagDrawer').classList.add('open');$('#drawerBackdrop').classList.add('open');$('#bagDrawer').setAttribute('aria-hidden','false'); }
 function closeBag(){ $('#bagDrawer').classList.remove('open');$('#drawerBackdrop').classList.remove('open');$('#bagDrawer').setAttribute('aria-hidden','true'); }
 $('#bagButton').addEventListener('click',openBag);$('#closeBag').addEventListener('click',closeBag);$('#drawerBackdrop').addEventListener('click',closeBag);
-$('#continueShopping').addEventListener('click',closeBag);
+
+function cartCount(){ return cart.reduce((sum,item)=>sum+item.qty,0); }
+function cartSubtotal(){ return cart.reduce((sum,item)=>sum+item.price*item.qty,0); }
+
+// The full order, written out so the shop can read it in the WhatsApp chat.
+function buildOrderMessage(){
+  const lines=['KINFORD ORDER',''];
+  cart.forEach((item,index)=>{
+    lines.push((index+1)+'. '+item.name);
+    lines.push('   Size '+item.size+' · '+item.color);
+    lines.push('   '+item.qty+' × '+money(item.price)+' = '+money(item.price*item.qty));
+  });
+  lines.push('');
+  lines.push('Subtotal shown on the site: '+money(cartSubtotal()));
+  lines.push('Items: '+cartCount());
+  lines.push('');
+  lines.push('Prices are not final. Please confirm the final price, stock, shipping and payment in this chat.');
+  return lines.join('\n');
+}
+// whatsappLink() is shared with the custom studio below; it hoists to this scope.
+function orderLink(){ return whatsappLink(buildOrderMessage()); }
+
 function renderCart(){
-  const count=cart.reduce((sum,item)=>sum+item.qty,0);const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-  $('#bagCount').textContent=count;$('#drawerCount').textContent='('+count+')';$('#bagSubtotal').textContent=money(subtotal);
-  if(!cart.length){$('#bagItems').innerHTML='<div class="empty-bag">Your bag is waiting.<br><a href="#shop" id="continueShopping">Discover the collection ↗</a></div>';$('#continueShopping').addEventListener('click',closeBag);return;}
-  $('#bagItems').innerHTML=cart.map(item=>`<div class="bag-item"><img class="bag-thumb" src="${item.image}" alt=""><div><h4>${item.name}</h4><p>${item.details} · Size ${item.size} · ${item.color} · Qty ${item.qty}</p></div><div><strong>${money(item.price*item.qty)}</strong><button class="remove-item" data-remove="${item.key}" aria-label="Remove ${item.name}">×</button></div></div>`).join('');
-  $$('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(item=>item.key!==btn.dataset.remove);renderCart();}));
+  const count=cartCount(),subtotal=cartSubtotal();
+  $('#bagCount').textContent=count;
+  $('#drawerCount').textContent='('+count+')';
+  $('#bagSubtotal').textContent=money(subtotal);
+  const order=$('#orderButton');
+  if(!cart.length){
+    $('#bagItems').innerHTML='<div class="empty-bag">Your bag is waiting.<br><a href="#shop" id="continueShopping">Discover the collection ↗</a></div>';
+    order.href='https://wa.me/'+SHOP_WHATSAPP_NUMBER;
+    order.classList.add('is-disabled');
+    order.setAttribute('aria-disabled','true');
+    order.setAttribute('tabindex','-1');
+    return;
+  }
+  order.href=orderLink();
+  order.classList.remove('is-disabled');
+  order.removeAttribute('aria-disabled');
+  order.removeAttribute('tabindex');
+  $('#bagItems').innerHTML=cart.map(item=>`
+    <div class="bag-item">
+      <img class="bag-thumb" src="${item.image}" alt="" loading="lazy">
+      <div class="bag-line">
+        <h4>${item.name}</h4>
+        <p class="bag-variant">Size ${item.size} · ${item.color}</p>
+        <div class="qty-control" role="group" aria-label="Quantity for ${item.name}">
+          <button type="button" class="qty-btn" data-step="-1" data-key="${item.key}" aria-label="Decrease quantity of ${item.name}">−</button>
+          <span class="qty-value">${item.qty}</span>
+          <button type="button" class="qty-btn" data-step="1" data-key="${item.key}" aria-label="Increase quantity of ${item.name}">+</button>
+        </div>
+      </div>
+      <div class="bag-line-end">
+        <strong>${money(item.price*item.qty)}</strong>
+        <button type="button" class="remove-item" data-remove="${item.key}" aria-label="Remove ${item.name}">Remove</button>
+      </div>
+    </div>`).join('');
 }
+
 function addProductToBag(product,size='M',color='Black'){
-  const key=product.id+'-'+size+'-'+color;
+  const key=product.id+'|'+size+'|'+color;
   const existing=cart.find(item=>item.key===key);
-  if(existing)existing.qty++;else cart.push({...product,key,size,color,qty:1});
-  renderCart();showToast(product.name+' added to your bag');
+  if(existing)existing.qty+=1;
+  else cart.push({key,id:product.id,name:product.name,price:product.price,details:product.details,image:product.image,size,color,qty:1});
+  renderCart();
+  showToast(product.name+' (size '+size+') added to your bag');
 }
-$$('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{const product=products.find(p=>p.id===btn.dataset.add);addProductToBag(product,'M',product.details.includes('white')?'Off-white':product.details.includes('Cream')?'Cream':product.details.includes('Stone')?'Stone':'Black');}));
-$('#checkoutButton').addEventListener('click',()=>showToast('Checkout is a demo only — online payments are not connected yet.'));
+
+function changeQty(key,step){
+  const item=cart.find(line=>line.key===key);
+  if(!item)return;
+  item.qty+=step;
+  if(item.qty<1)cart=cart.filter(line=>line!==item);
+  renderCart();
+}
+
+// One delegated handler keeps every card and every bag control live, including rows rendered later.
+document.addEventListener('click',event=>{
+  const addButton=event.target.closest('[data-add]');
+  if(addButton){
+    const product=products.find(item=>item.id===addButton.dataset.add);
+    if(product)addProductToBag(product,'M','Black');
+    return;
+  }
+  const stepButton=event.target.closest('[data-step]');
+  if(stepButton){changeQty(stepButton.dataset.key,Number(stepButton.dataset.step));return;}
+  const removeButton=event.target.closest('[data-remove]');
+  if(removeButton){cart=cart.filter(line=>line.key!==removeButton.dataset.remove);renderCart();showToast('Removed from your bag');return;}
+  if(event.target.closest('#continueShopping'))closeBag();
+});
+
+renderCart();
+
+// The newsletter has no mailing list behind it: confirm on the page, then hand the
+// address to the shop on WhatsApp so the team can add it by hand.
+$('#newsletterForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const input=$('#newsletterEmail');
+  const result=$('#newsletterResult');
+  const email=input.value.trim();
+  result.hidden=false;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    result.innerHTML='<span class="newsletter-error">That email address does not look complete. Check it and try again.</span>';
+    input.focus();
+    return;
+  }
+  const link=whatsappLink('Hello KINFORD, please add '+email+' to the KINFORD letter.');
+  result.innerHTML='<strong>Thanks — one last step.</strong> This page cannot store your address on its own. Send '+email+' to the KINFORD team on WhatsApp and we will add you to the list.'+
+    '<a class="button button-dark newsletter-send" href="'+link+'" target="_blank" rel="noopener">Send my email on WhatsApp <span>↗</span></a>';
+  input.value='';
+});
 
 /* ============================================================
    KINFORD CUSTOM STUDIO
    ============================================================ */
-
-// Shop WhatsApp number in international format, digits only (no +, no spaces, no dashes).
-// This is the single place to change it: it feeds the wa.me link and the number shown in the UI.
-const SHOP_WHATSAPP_NUMBER = '201090782822';
-const SHOP_WHATSAPP_DISPLAY = '+20 109 078 2822';
 
 const TEE = {
   shape: 'M252 108 L348 108 L450 144 C490 158 524 190 548 236 C544 274 532 302 516 318 C486 300 462 274 450 250 C456 340 460 460 460 556 C410 570 190 570 140 556 C140 460 144 340 150 250 C138 274 114 300 84 318 C68 302 56 274 52 236 C76 190 110 158 150 144 L252 108 Z',
@@ -740,48 +834,3 @@ renderSteps();
 updateAttachHint();
 updatePreview();
 
-// Newsletter preview only; no mailing-list service is attached.
-$('#newsletterForm').addEventListener('submit',event=>{event.preventDefault();$('#newsletterMessage').textContent='Thanks — newsletter signup will be connected before launch.';$('#newsletterEmail').value='';});
-
-
-// Product image lightbox + product detail modal
-const productLayer=document.createElement('div');
-productLayer.innerHTML=`
-<div class="orvo-lightbox" id="orvoLightbox" aria-hidden="true"><button type="button" id="orvoLightboxClose" aria-label="Close">×</button><img id="orvoLightboxImg" alt="Enlarged product"></div>
-<div class="orvo-detail-backdrop" id="orvoDetailBackdrop" aria-hidden="true"><section class="orvo-detail-modal" role="dialog" aria-modal="true" aria-label="Product details"><button type="button" class="orvo-detail-close" id="orvoDetailClose" aria-label="Close">×</button><img id="orvoDetailImg" alt=""><div class="orvo-detail-info"><p class="eyebrow">KINFORD ORIGINALS</p><h2 id="orvoDetailName"></h2><strong id="orvoDetailPrice"></strong><p id="orvoDetailDesc"></p><label>SIZE<select id="orvoDetailSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></label><label>COLOUR<select id="orvoDetailColor"><option>Black</option><option>Off-white</option><option>Stone</option><option>Grey</option><option>Navy</option></select></label><button type="button" class="button button-dark" id="orvoDetailAdd">Add to bag <span>+</span></button></div></section></div>`;
-document.body.appendChild(productLayer);
-let selectedOrvoProduct=null;
-function showOrvoDetails(p){
- selectedOrvoProduct=p;
- $('#orvoDetailImg').src=p.image; $('#orvoDetailImg').alt=p.name;
- $('#orvoDetailName').textContent=p.name; $('#orvoDetailPrice').textContent=money(p.price);
- $('#orvoDetailDesc').textContent=p.details;
- $('#orvoDetailColor').value=p.details.includes('Stone')?'Stone':(p.details.includes('white')||p.details.includes('Cream')?'Off-white':p.details.includes('Midnight')?'Navy':'Black');
- $('#orvoDetailBackdrop').classList.add('open');$('#orvoDetailBackdrop').setAttribute('aria-hidden','false');
-}
-function hideOrvoDetails(){ $('#orvoDetailBackdrop').classList.remove('open');$('#orvoDetailBackdrop').setAttribute('aria-hidden','true');}
-$$('.product-card').forEach(card=>{
- const p=products.find(item=>item.id===card.dataset.id);
- const img=card.querySelector('.product-image img');
- img.style.cursor='zoom-in';img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Enlarge '+p.name);
- img.addEventListener('click',()=>{
-  $('#orvoLightboxImg').src=p.image;$('#orvoLightboxImg').alt=p.name;
-  $('#orvoLightbox').classList.add('open');$('#orvoLightbox').setAttribute('aria-hidden','false');
- });
- img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click();}});
- const info=card.querySelector('.product-meta');info.style.cursor='pointer';info.tabIndex=0;info.setAttribute('role','button');info.setAttribute('aria-label','View '+p.name+' details');
- info.addEventListener('click',()=>showOrvoDetails(p));
- info.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showOrvoDetails(p);}});
-});
-$('#orvoLightboxClose').addEventListener('click',()=>{$('#orvoLightbox').classList.remove('open');$('#orvoLightbox').setAttribute('aria-hidden','true');});
-$('#orvoLightbox').addEventListener('click',e=>{if(e.target.id==='orvoLightbox')$('#orvoLightboxClose').click();});
-$('#orvoDetailClose').addEventListener('click',hideOrvoDetails);
-$('#orvoDetailBackdrop').addEventListener('click',e=>{if(e.target.id==='orvoDetailBackdrop')hideOrvoDetails();});
-$('#orvoDetailAdd').addEventListener('click',()=>{
- if(!selectedOrvoProduct)return;
- const size=$('#orvoDetailSize').value,color=$('#orvoDetailColor').value;
- const existing=cart.find(item=>item.id===selectedOrvoProduct.id&&item.size===size&&item.color===color);
- if(existing)existing.qty++;else cart.push({...selectedOrvoProduct,size,color,qty:1});
- renderCart();hideOrvoDetails();openBag();showToast(selectedOrvoProduct.name+' added to your bag');
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#orvoLightboxClose').click();hideOrvoDetails();}});
